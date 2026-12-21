@@ -3,1792 +3,1002 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PCA PROCESS BV — Steam turbine simulator STG-101</title>
+  <title>PCA-PROCESS BV — Steam turbine simulator STG-101</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f7f9fb;
-      color: #0f172a;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      user-select: none;
-    }
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
-    }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: #f4f7fa; color: #0f172a; margin: 0; padding: 0; overflow: hidden; user-select: none; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Tab bar pill styling */
-    .nav-tab {
-      padding: 4px 11px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #475569;
-      white-space: nowrap;
-      transition: all 0.14s ease;
-    }
+    .nav-tab { padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 500; color: #475569; white-space: nowrap; transition: all 0.12s; }
     .nav-tab:hover { background: #e2e8f0; color: #0f172a; }
-    .nav-tab.active {
-      background: #0066cc;
-      color: #ffffff;
-      font-weight: 600;
-      box-shadow: 0 1px 2px rgba(0,102,204,0.28);
-    }
+    .nav-tab.active { background: #0066cc; color: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(0,102,204,0.25); }
 
-    /* 3D HUD overlay pill buttons */
-    .hud-pill {
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid #cbd5e1;
-      background: rgba(255,255,255,0.92);
-      color: #334155;
-      cursor: pointer;
-      transition: all 0.12s ease;
-      backdrop-filter: blur(4px);
-      box-shadow: 0 1px 2px rgba(15,23,42,0.06);
-    }
-    .hud-pill:hover { background: #ffffff; border-color: #94a3b8; color: #0f172a; }
-    .hud-pill.active {
-      background: #0066cc;
-      border-color: #0055aa;
-      color: #ffffff;
-    }
+    .hud-pill { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; border: 1px solid #cbd5e1; background: rgba(255,255,255,0.95); color: #334155; cursor: pointer; transition: all 0.12s; box-shadow: 0 1px 2px rgba(15,23,42,0.06); }
+    .hud-pill:hover { background: #fff; border-color: #94a3b8; color: #0f172a; }
+    .hud-pill.active { background: #0066cc; border-color: #0055aa; color: #fff; }
+    .slow-active { background: #4f46e5 !important; border-color: #4338ca !important; color: #fff !important; }
+    .ftr-active { background: #0066cc; color: #fff !important; border-radius: 5px; padding: 2px 8px; }
 
-    /* 3D floating callout label */
-    .callout-3d {
-      position: absolute;
-      transform: translate(-50%, -100%);
-      background: rgba(255, 255, 255, 0.94);
-      color: #0f172a;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
-      white-space: nowrap;
-      cursor: pointer;
-      pointer-events: auto;
-      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
-    }
-    .callout-3d:hover {
-      border-color: #0066cc;
-      background: #eff6ff;
-      color: #0066cc;
-      transform: translate(-50%, -106%);
-    }
+    .callout-3d { position: absolute; transform: translate(-50%, -100%); background: rgba(255,255,255,0.96); color: #0f172a; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15,23,42,0.14); white-space: nowrap; cursor: pointer; pointer-events: auto; }
+    .callout-3d:hover { border-color: #0066cc; color: #0066cc; }
+    .callout-primary { background: #0055aa; color: #fff; border-color: #004488; }
+    .callout-primary:hover { background: #0066cc; color: #fff; }
 
-    /* Industrial range sliders */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 5px;
-      background: #dbe2ea;
-      border-radius: 3px;
-      outline: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: #0066cc;
-      cursor: pointer;
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-    }
+    #hover-tooltip { position: absolute; pointer-events: none; z-index: 35; transform: translate(12px, -50%); background: rgba(15,23,42,0.92); color: #f8fafc; padding: 5px 10px; border-radius: 6px; font-size: 11px; border: 1px solid rgba(148,163,184,0.35); box-shadow: 0 4px 12px rgba(15,23,42,0.25); display: none; white-space: nowrap; }
 
-    /* Animated SVG flow dashes */
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 5px; background: #dbe2ea; border-radius: 3px; outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #0066cc; cursor: pointer; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+
     @keyframes flowDash { to { stroke-dashoffset: -24; } }
     .flow-anim { stroke-dasharray: 8 4; animation: flowDash 0.9s linear infinite; }
-    .flow-anim-slow { stroke-dasharray: 8 4; animation: flowDash 1.9s linear infinite; }
+    .flow-anim-slow { stroke-dasharray: 8 4; animation: flowDash 1.8s linear infinite; }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col bg-[#f7f9fb] text-slate-900">
+<body class="h-screen w-screen flex flex-col bg-[#f4f7fa] text-slate-900">
 
   <!-- ==================== 1. TOP HEADER BAR (44px) ==================== -->
   <header class="h-[44px] bg-white border-b border-[#d6dde5] px-3 flex items-center justify-between shrink-0 z-30">
     <div class="flex items-center gap-2.5">
-      <div class="flex items-center gap-2">
-        <span class="text-[13px] font-extrabold tracking-tight text-[#0b3d75]">PCA PROCESS BV</span>
-        <span class="text-slate-300">|</span>
-        <span class="text-[12px] font-semibold text-slate-700">Steam turbine simulator</span>
-        <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-500 mono">STG-101</span>
-      </div>
+      <span class="text-[14px] font-extrabold tracking-tight"><span class="text-[#b91c1c]">PCA</span><span class="text-[#0f172a]">-PROCESS BV</span></span>
+      <span class="text-[12.5px] font-semibold text-slate-700">Steam turbine simulator</span>
+      <span class="text-[10px] font-bold text-slate-400 mono">STG-101</span>
     </div>
 
-    <div class="flex items-center gap-2.5">
-      <!-- Simulation Speed Slider -->
-      <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-[#d6dde5] rounded-md px-2.5 py-1">
-        <span class="text-[11px] font-medium text-slate-500">Speed</span>
-        <input id="hdr-speed-slider" type="range" min="0.5" max="5.0" step="0.5" value="1.0" oninput="setSimSpeed(this.value)" class="w-20" />
-        <span id="hdr-speed-val" class="mono text-[11px] font-bold text-[#0066cc] w-7 text-right">1.0x</span>
+    <div class="flex items-center gap-2">
+      <button id="btn-slow" onclick="toggleSlowVisual()" class="px-2.5 py-1 rounded-md border border-[#d6dde5] bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">↻ Slow</button>
+      <div class="hidden md:flex items-center gap-1.5 bg-slate-50 border border-[#d6dde5] rounded-md px-2 py-0.5">
+        <span class="text-[10.5px] text-slate-500">Visual rpm</span>
+        <input type="range" min="1.25" max="30" step="1.25" value="30" oninput="setVisualRpm(this.value)" class="w-24" />
+        <span id="hdr-vrpm-val" class="mono text-[10.5px] font-bold text-slate-700 w-9 text-right">30.00</span>
       </div>
-
-      <button id="btn-pause" onclick="togglePause()" class="px-2.5 py-1 rounded-md border border-[#d6dde5] bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-        <span id="pause-icon">⏸</span><span id="pause-text">Pause</span>
-      </button>
-
-      <button onclick="resetSim()" class="px-2.5 py-1 rounded-md border border-[#d6dde5] bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">
-        ↺ Reset
-      </button>
-
-      <button id="hdr-alarms-btn" onclick="openView('esd')" class="px-2.5 py-1 rounded-full bg-slate-100 border border-[#d6dde5] text-slate-700 text-[11px] font-bold flex items-center gap-1.5 transition-colors">
-        <span id="hdr-alarm-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span id="hdr-alarm-text">Alarms 0</span>
-      </button>
+      <span id="hdr-clock" class="mono text-[11px] font-semibold text-slate-600 px-1.5">0:01:40</span>
+      <button id="btn-pause" onclick="togglePause()" class="px-3 py-1 rounded-md bg-[#0066cc] hover:bg-blue-700 text-white text-[11px] font-semibold">Pause</button>
+      <select id="hdr-speed-sel" onchange="setSimSpeed(this.value)" class="text-[11px] bg-white border border-[#d6dde5] rounded-md px-1.5 py-1 font-semibold text-slate-700">
+        <option value="0.5">×0.5</option>
+        <option value="1" selected>×1</option>
+        <option value="2">×2</option>
+        <option value="5">×5</option>
+      </select>
+      <button onclick="resetSim()" class="px-2.5 py-1 rounded-md border border-[#d6dde5] bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Reset</button>
+      <button id="hdr-alarms-btn" onclick="openView('alarms')" class="px-2.5 py-1 rounded-md bg-slate-100 border border-[#d6dde5] text-slate-700 text-[11px] font-bold">Alarms 0</button>
     </div>
   </header>
 
-  <!-- ==================== 2. TAB BAR (38px) ==================== -->
-  <nav class="h-[38px] bg-[#f7f9fb] border-b border-[#d6dde5] px-3 flex items-center justify-between shrink-0 z-20">
-    <div id="nav-tabs" class="flex items-center gap-1 overflow-x-auto custom-scroll">
+  <!-- ==================== 2. NAVIGATION TAB BAR (36px) ==================== -->
+  <nav class="h-[36px] bg-[#f8fafc] border-b border-[#d6dde5] px-3 flex items-center justify-between shrink-0 z-20">
+    <div id="nav-tabs" class="flex items-center gap-0.5 overflow-x-auto custom-scroll">
       <button onclick="openView('3d')" data-tab="3d" class="nav-tab active">3D plant</button>
       <button onclick="openView('pid')" data-tab="pid" class="nav-tab">Live P&amp;ID</button>
       <button onclick="openView('w5009')" data-tab="w5009" class="nav-tab">Woodward 5009</button>
       <button onclick="openView('extmap')" data-tab="extmap" class="nav-tab">Extraction map</button>
       <button onclick="openView('gridsync')" data-tab="gridsync" class="nav-tab">Grid &amp; sync</button>
+      <button onclick="openView('varpower')" data-tab="varpower" class="nav-tab">VAR &amp; power</button>
+      <button onclick="openView('capability')" data-tab="capability" class="nav-tab">Capability</button>
+      <button onclick="openView('elecguide')" data-tab="elecguide" class="nav-tab">Electrical guide</button>
+      <button onclick="openView('startup')" data-tab="startup" class="nav-tab">Start-up</button>
       <button onclick="openView('esd')" data-tab="esd" class="nav-tab">ESD</button>
+      <button onclick="openView('balances')" data-tab="balances" class="nav-tab">Balances</button>
       <button onclick="openView('basis')" data-tab="basis" class="nav-tab">Model basis</button>
     </div>
-
-    <div class="flex items-center gap-2 pl-2 border-l border-[#d6dde5] shrink-0">
-      <button id="btn-dcs" onclick="toggleDCS()" class="px-3 py-1 rounded-md bg-[#0f2942] hover:bg-[#1a3c5e] text-white text-[11px] font-semibold shadow-sm transition-colors">
-        DCS HMI
-      </button>
-      <select id="preset-select" onchange="applyPreset(this.value)" class="text-[11px] bg-white border border-[#d6dde5] rounded-md px-2 py-1 text-slate-700 font-semibold focus:outline-none focus:border-[#0066cc]">
-        <option value="" disabled selected>Preset ▾</option>
-        <option value="normal">Normal 28.4 MW</option>
-        <option value="high_ext">High Extraction 90 t/h</option>
-        <option value="island">Island Mode 18 MW</option>
-        <option value="low_load">Low Load 12 MW</option>
-        <option value="esd_trip">ESD Tripped</option>
-      </select>
+    <div class="flex items-center gap-1.5 pl-2 border-l border-[#d6dde5] shrink-0">
+      <button onclick="toggleDCS()" class="px-3 py-1 rounded-md bg-[#0f2942] hover:bg-[#1a3c5e] text-white text-[11px] font-semibold">DCS HMI</button>
+      <button id="btn-present" onclick="togglePresentMode()" class="px-2.5 py-1 rounded-md border border-[#d6dde5] bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Present</button>
     </div>
   </nav>
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="flex-1 relative overflow-hidden">
 
-    <!-- ==================== VIEW 1: 3D PLANT (3-COLUMN WORKSPACE) ==================== -->
+    <!-- ==================== VIEW 1: 3D PLANT ==================== -->
     <section id="view-3d" class="view-pane absolute inset-0 flex overflow-hidden">
-
-      <!-- LEFT SIDEBAR (220px) -->
-      <aside class="w-[220px] bg-white border-r border-[#d6dde5] flex flex-col shrink-0 overflow-y-auto custom-scroll">
-        <div class="p-2.5 border-b border-[#e5eaf0]">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Equipment</div>
-          <ul id="equip-list" class="space-y-0.5 text-[11px]">
-            <li onclick="focusEquipment('vhp')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">1. VHP steam header</li>
-            <li onclick="focusEquipment('ttv')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">2. TTV-101 · Trip valve</li>
-            <li onclick="focusEquipment('pickups')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">3. ST-101 A/B/C · Speed pickups</li>
-            <li onclick="focusEquipment('gv')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">4. GV-101 · HP governor</li>
-            <li onclick="focusEquipment('ecv')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">5. ECV-102 · LP control valve</li>
-            <li onclick="focusEquipment('turbine')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">6. HP &amp; LP turbine stages</li>
-            <li onclick="focusEquipment('condenser')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">7. Surface condenser</li>
-            <li onclick="focusEquipment('extraction')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">8. IPS extraction header</li>
-            <li onclick="focusEquipment('generator')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">9. G-101 · Sync generator</li>
-            <li onclick="focusEquipment('exciter')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">10. EX-101 · Brushless exciter</li>
-            <li onclick="focusEquipment('cabinet')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">11. Woodward 5009 cabinet</li>
-            <li onclick="focusEquipment('lube')" class="px-2 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer font-medium text-slate-700 truncate">12. Lube oil console</li>
+      <!-- LEFT SIDEBAR -->
+      <aside id="left-equip-sidebar" class="w-[205px] bg-white border-r border-[#d6dde5] flex flex-col shrink-0 overflow-y-auto custom-scroll">
+        <div class="p-2.5 border-b border-slate-100">
+          <div class="text-[11px] font-bold text-slate-700 mb-1.5">Equipment</div>
+          <ul class="space-y-0.5 text-[10.5px]">
+            <li onclick="focusEquipment('ttv')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">1</span>TTV-101 · Trip and throttle valve</li>
+            <li onclick="focusEquipment('hv')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">2</span>HV-101 · Steam isolation</li>
+            <li onclick="focusEquipment('gv')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">3</span>GV-101 · HP governor valve</li>
+            <li onclick="focusEquipment('pickups')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">4</span>ST-101 A/B/C · Speed pickups</li>
+            <li onclick="focusEquipment('extraction')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">5</span>FT-102 · Extraction to header</li>
+            <li onclick="focusEquipment('ecv')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">6</span>ECV-102 · LP control valve</li>
+            <li onclick="focusEquipment('turbine')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">7</span>LP stage and exhaust hood</li>
+            <li onclick="focusEquipment('condenser')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">8</span>Surface condenser</li>
+            <li onclick="focusEquipment('coupling')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">9</span>Shaft coupling and guard</li>
+            <li onclick="focusEquipment('generator')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">10</span>G-101 · 11 kV generator</li>
+            <li onclick="focusEquipment('lube')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">11</span>Hydraulic oil console</li>
+            <li onclick="focusEquipment('cabinet')" class="px-1.5 py-1 rounded hover:bg-blue-50 hover:text-[#0066cc] cursor-pointer text-slate-700 truncate"><span class="mono text-[9.5px] text-slate-400 mr-1">12</span>Woodward 5009 cabinet</li>
           </ul>
         </div>
-
         <div class="p-2.5 flex-1">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Live values</div>
-          <div class="space-y-1 text-[11px] px-1">
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Speed</span><span id="lv-speed" class="mono font-semibold text-slate-900">3000 rpm</span></div>
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Output</span><span id="lv-mw" class="mono font-semibold text-[#0066cc]">28.42 MW</span></div>
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Reactive</span><span id="lv-mvar" class="mono font-semibold text-teal-700">4.00 MVAr</span></div>
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Apparent</span><span id="lv-mva" class="mono font-semibold text-slate-800">28.70 MVA</span></div>
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">VHP inlet</span><span id="lv-inlet" class="mono font-semibold text-slate-800">145.3 t/h</span></div>
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Extraction</span><span id="lv-ext" class="mono font-semibold text-teal-700">75.0 t/h</span></div>
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">LP exhaust</span><span id="lv-lp" class="mono font-semibold text-sky-700">70.3 t/h</span></div>
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">To process</span><span id="lv-proc" class="mono font-semibold text-slate-800">75.0 t/h</span></div>
-            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Condenser</span><span id="lv-cond" class="mono font-semibold text-slate-800">9.6 kPa</span></div>
-            <div class="flex justify-between py-0.5"><span class="text-slate-500">Lube oil</span><span id="lv-lube" class="mono font-semibold text-emerald-700">3.20 barg</span></div>
+          <div class="text-[11px] font-bold text-slate-700 mb-1.5">Live values</div>
+          <div class="space-y-1 text-[10.5px]">
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Speed</span><span id="lv-speed" class="mono font-bold">3000 rpm</span></div>
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Output</span><span id="lv-mw" class="mono font-bold text-[#0066cc]">28.42 MW</span></div>
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Reactive</span><span id="lv-mvar" class="mono font-bold text-teal-700">4.0 MVAr</span></div>
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Apparent</span><span id="lv-mva" class="mono font-bold">28.70 MVA</span></div>
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">HP inlet</span><span id="lv-inlet" class="mono font-bold">145.3 t/h</span></div>
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Extraction</span><span id="lv-ext" class="mono font-bold text-emerald-700">75.0 t/h</span></div>
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">LP exhaust</span><span id="lv-lp" class="mono font-bold text-sky-700">70.3 t/h</span></div>
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">To process</span><span id="lv-proc" class="mono font-bold">75.0 t/h</span></div>
+            <div class="flex justify-between py-0.5 border-b border-slate-100"><span class="text-slate-500">Header</span><span id="lv-hdr" class="mono font-bold">6.18 barg</span></div>
+            <div class="flex justify-between py-0.5"><span class="text-slate-500">Control oil</span><span id="lv-lube" class="mono font-bold text-emerald-700">3.20 barg</span></div>
           </div>
         </div>
       </aside>
 
-      <!-- CENTER COLUMN: 3D VIEWPORT + 68px LIVE INSTRUMENTATION STRIP -->
+      <!-- CENTER 3D VIEWPORT + 6 LOOP CARDS -->
       <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <!-- 3D Viewport Container -->
-        <div id="viewport-wrapper" class="flex-1 relative bg-[#edf2f7] overflow-hidden">
-          <!-- WebGL Canvas Mount -->
+        <div id="viewport-wrapper" class="flex-1 relative bg-[#edf1f5] overflow-hidden">
           <div id="three-mount" class="absolute inset-0 w-full h-full"></div>
-
-          <!-- Dynamic Leader Lines SVG + 3D Labels -->
           <svg id="leader-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
           <div id="labels-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+          <div id="hover-tooltip"></div>
 
-          <!-- Top-Left Overlay Controls (Two sleek rows) -->
-          <div class="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-20 pointer-events-none">
+          <!-- Top-Left HUD Controls (Matching reference video) -->
+          <div class="absolute top-2 left-2 flex flex-col gap-1 z-20 pointer-events-none">
             <div class="flex flex-wrap items-center gap-1 pointer-events-auto">
-              <button id="btn-cam-free" onclick="setCameraMode('free')" class="hud-pill active">Free view</button>
-              <button id="btn-cam-follow" onclick="setCameraMode('follow')" class="hud-pill">Follow</button>
-              <button onclick="saveSnapshotPNG()" class="hud-pill">Save</button>
-              <button onclick="toggleFullScreen3D()" class="hud-pill">Full screen</button>
+              <select id="cam-preset-sel" onchange="focusEquipment(this.value)" class="hud-pill py-0.5">
+                <option value="full">Overview</option>
+                <option value="turbine">Turbine</option>
+                <option value="generator">Generator</option>
+                <option value="ttv">Trip valve</option>
+                <option value="extraction">Extraction</option>
+                <option value="condenser">Condenser</option>
+                <option value="lube">Oil skid</option>
+                <option value="cabinet">Woodward 5009</option>
+                <option value="follow">Following</option>
+              </select>
+              <button id="btn-cam-follow" onclick="setCameraMode(state3D.cameraMode==='follow'?'free':'follow')" class="hud-pill">Follow</button>
+              <button onclick="openView('w5009')" class="hud-pill">5009</button>
+              <button onclick="toggleFullScreen3D()" class="hud-pill">⛶ Full screen</button>
+              <button id="btn-autorotate" onclick="toggleAutoRotate()" class="hud-pill">↻ Auto-rotate</button>
+              <button id="btn-operators" onclick="toggleOperators()" class="hud-pill active">Operators</button>
+              <button id="btn-loops" onclick="toggleLoopsStrip()" class="hud-pill active">Loops</button>
+              <button id="btn-values" onclick="toggleValuesOverlay()" class="hud-pill active">Values</button>
             </div>
             <div class="flex flex-wrap items-center gap-1 pointer-events-auto">
-              <button id="btn-cutaway" onclick="toggleCutaway()" class="hud-pill active">Cutaway</button>
-              <button id="btn-xray" onclick="toggleXray()" class="hud-pill">X-ray shell</button>
+              <div class="inline-flex rounded-md border border-[#cbd5e1] bg-white/95 overflow-hidden shadow-sm">
+                <button id="btn-ext-shell" onclick="setShellMode('exterior')" class="px-2 py-0.5 text-[11px] font-semibold text-slate-700">Exterior</button>
+                <button id="btn-cutaway" onclick="setShellMode('cutaway')" class="px-2 py-0.5 text-[11px] font-semibold bg-[#0066cc] text-white active">Cutaway</button>
+              </div>
+              <button id="btn-hideshell" onclick="toggleHideShell()" class="hud-pill">Hide shell</button>
               <button id="btn-labels" onclick="toggleLabels()" class="hud-pill active">Labels</button>
-              <button onclick="focusEquipment('full')" class="hud-pill">Full unit</button>
-              <button onclick="focusEquipment('turbine')" class="hud-pill">Turbine</button>
-              <button onclick="focusEquipment('generator')" class="hud-pill">Generator</button>
+              <div class="inline-flex rounded-md border border-[#cbd5e1] bg-white/95 overflow-hidden shadow-sm">
+                <button id="btn-focus-full" onclick="focusEquipment('full')" class="px-2 py-0.5 text-[11px] font-semibold bg-[#0066cc] text-white">Full unit</button>
+                <button id="btn-focus-turbine" onclick="focusEquipment('turbine')" class="px-2 py-0.5 text-[11px] font-semibold text-slate-700">Turbine</button>
+                <button id="btn-focus-generator" onclick="focusEquipment('generator')" class="px-2 py-0.5 text-[11px] font-semibold text-slate-700">Generator</button>
+              </div>
               <button id="btn-flow" onclick="toggleFlow()" class="hud-pill active">Flow</button>
+              <button id="btn-thermal" onclick="toggleThermal()" class="hud-pill">Thermal</button>
+              <button id="btn-exploded" onclick="toggleExploded()" class="hud-pill">Exploded</button>
+              <button id="btn-audio" onclick="toggleAudio()" class="hud-pill">Audio: Off</button>
             </div>
           </div>
 
-          <!-- Top-Right Floating Telemetry Card -->
-          <div class="absolute top-2.5 right-2.5 flex flex-col items-end gap-1.5 z-20 pointer-events-none">
-            <div id="hud-status-pill" class="px-2.5 py-1 rounded-full bg-[#16803c] text-white text-[11px] font-bold shadow-sm">
-              Unit running · grid parallel
-            </div>
-            <div class="bg-white/92 backdrop-blur border border-[#d6dde5] rounded-lg px-3 py-2 shadow-sm text-[11px] w-44 space-y-1">
-              <div class="flex justify-between"><span class="text-slate-500">Speed</span><span id="hud-speed" class="mono font-bold text-slate-900">3000 rpm</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Output</span><span id="hud-mw" class="mono font-bold text-[#0066cc]">28.42 MW</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">VHP inlet</span><span id="hud-inlet" class="mono font-bold text-slate-800">145.3 t/h</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Extraction</span><span id="hud-ext" class="mono font-bold text-teal-700">75.0 t/h</span></div>
+          <!-- Top-Right Telemetry Stack -->
+          <div class="absolute top-2 right-2 flex flex-col items-end gap-1.5 z-20 pointer-events-none">
+            <div id="hud-status-pill" class="px-3 py-1 rounded-md bg-[#16803c] text-white text-[11px] font-bold shadow-sm">Unit running · grid parallel</div>
+            <div id="hud-top-right-cards" class="flex flex-col gap-1.5 w-32">
+              <div class="bg-white/94 backdrop-blur border border-[#d6dde5] rounded-lg px-2.5 py-1.5 shadow-sm text-right">
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">SPEED · ST-101</div>
+                <div id="hud-speed" class="mono text-[13px] font-extrabold text-slate-900">3000 rpm</div>
+                <div id="hud-hz" class="mono text-[9px] text-slate-400">50.00 Hz · 50.0 r/s</div>
+              </div>
+              <div class="bg-white/94 backdrop-blur border border-[#d6dde5] rounded-lg px-2.5 py-1.5 shadow-sm text-right">
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">GENERATOR</div>
+                <div id="hud-mw" class="mono text-[13px] font-extrabold text-slate-900">28.42 MW</div>
+                <div id="hud-mvar" class="mono text-[9px] text-slate-400">4.00 MVAr</div>
+              </div>
+              <div class="bg-white/94 backdrop-blur border border-[#d6dde5] rounded-lg px-2.5 py-1.5 shadow-sm text-right">
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">EXTRACTION</div>
+                <div id="hud-ext" class="mono text-[13px] font-extrabold text-slate-900">75.0 t/h</div>
+                <div id="hud-hdr-p" class="mono text-[9px] text-slate-400">6.18 barg</div>
+              </div>
             </div>
           </div>
 
-          <!-- Bottom-Left Status Pill -->
-          <div id="hud-bottom-pill" class="absolute bottom-2.5 left-2.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur border border-[#d6dde5] text-[11px] font-medium text-slate-600 shadow-sm z-20 pointer-events-none">
-            Drag to orbit · Scroll to zoom · Click equipment to inspect
+          <!-- Thermal Legend -->
+          <div id="thermal-legend" class="hidden absolute top-20 left-2 bg-white/95 border border-[#cbd5e1] rounded-md px-2.5 py-1.5 shadow-sm z-20 text-[10px]">
+            <div class="font-bold text-slate-700 mb-1">Thermal Profile (°C)</div>
+            <div class="w-28 h-2 rounded-full" style="background: linear-gradient(90deg, #0284c7, #14b8a6, #f59e0b, #ef4444);"></div>
+            <div class="flex justify-between mono text-[9px] text-slate-500 mt-0.5"><span>35°</span><span>320°</span><span>510°</span></div>
+          </div>
+
+          <!-- Bottom-Left Flow Legend + Follow Pill -->
+          <div class="absolute bottom-2 left-2 flex flex-col gap-1 z-20 pointer-events-none">
+            <div id="hud-bottom-pill" class="hidden self-start px-3 py-1 rounded-md bg-white/92 border border-[#d6dde5] text-[10.5px] font-semibold text-slate-700 shadow-sm">Following field operator · inspection round</div>
+            <div id="hud-flow-strip" class="bg-white/94 backdrop-blur border border-[#d6dde5] rounded-lg px-3 py-1 shadow-sm flex items-center gap-4 text-[10.5px]">
+              <div><span class="text-orange-500 font-bold">●</span> <span class="text-slate-500">HP inlet</span> <strong id="fl-in" class="mono block text-slate-900">145.3 t/h</strong></div>
+              <div><span class="text-emerald-600 font-bold">●</span> <span class="text-slate-500">Extraction</span> <strong id="fl-ext" class="mono block text-slate-900">75.0 t/h</strong></div>
+              <div><span class="text-sky-600 font-bold">●</span> <span class="text-slate-500">LP exhaust</span> <strong id="fl-lp" class="mono block text-slate-900">70.3 t/h</strong></div>
+              <div><span class="text-teal-700 font-bold">●</span> <span class="text-slate-500">Process</span> <strong id="fl-proc" class="mono block text-slate-900">75.0 t/h</strong></div>
+            </div>
+          </div>
+
+          <!-- Equipment Inspector Popover -->
+          <div id="equip-inspector" class="hidden absolute bottom-2 right-2 w-60 bg-white/95 backdrop-blur border border-[#cbd5e1] rounded-lg shadow-lg p-2.5 z-30 text-[11px]">
+            <div class="flex items-start justify-between gap-2 pb-1 border-b border-slate-200">
+              <div><div id="insp-tag" class="mono text-[9.5px] font-bold text-[#0066cc]">STG-101</div><div id="insp-title" class="text-[12px] font-bold text-slate-900">Equipment</div></div>
+              <button onclick="closeInspector()" class="text-slate-400 hover:text-slate-700 font-bold px-1">✕</button>
+            </div>
+            <div id="insp-desc" class="text-[10px] text-slate-600 mt-1 leading-snug"></div>
+            <div id="insp-metrics" class="mt-1.5 space-y-0.5 bg-slate-50 rounded p-1.5 border border-slate-100 text-[10.5px]"></div>
+            <div id="insp-actions" class="mt-2 flex flex-wrap gap-1"></div>
           </div>
         </div>
 
-        <!-- BOTTOM LIVE INSTRUMENTATION STRIP (68px) -->
-        <div class="h-[68px] bg-white border-t border-[#d6dde5] px-2.5 py-1.5 grid grid-cols-6 gap-2 shrink-0 z-20">
-          <!-- Card 1: VHP steam -->
+        <!-- BOTTOM 6 LOOP CARDS -->
+        <div id="bottom-loop-strip" class="h-[64px] bg-white border-t border-[#d6dde5] px-2 py-1.5 grid grid-cols-6 gap-2 shrink-0 z-20">
           <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-md px-2 py-1 flex flex-col justify-between">
-            <div class="flex justify-between items-baseline">
-              <span class="text-[10px] font-semibold text-slate-500">VHP steam</span>
-              <span id="st-vhp-val" class="mono text-[11px] font-bold text-slate-900">145.3 t/h</span>
-            </div>
-            <div id="st-vhp-sub" class="mono text-[9.5px] text-slate-500 truncate">110.0 bar · 510 °C</div>
-            <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="st-vhp-bar" class="h-full bg-amber-500 transition-all" style="width:76%"></div></div>
+            <div class="flex justify-between text-[10px]"><span class="font-bold text-slate-700">SC-101</span><span id="lp-sc-mode" class="mono text-emerald-600 font-bold">LOAD</span></div>
+            <div id="lp-sc-val" class="mono text-[11px] font-bold text-slate-900">3000 rpm</div>
+            <div class="flex justify-between text-[9px] text-slate-400 mono"><span>SP</span><span id="lp-sc-sp">3000</span></div>
           </div>
-
-          <!-- Card 2: Extraction -->
           <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-md px-2 py-1 flex flex-col justify-between">
-            <div class="flex justify-between items-baseline">
-              <span class="text-[10px] font-semibold text-slate-500">Extraction</span>
-              <span id="st-ext-val" class="mono text-[11px] font-bold text-teal-700">75.0 t/h</span>
-            </div>
-            <div class="mono text-[9.5px] text-slate-500 truncate">15.0 bar · 320 °C</div>
-            <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="st-ext-bar" class="h-full bg-teal-600 transition-all" style="width:75%"></div></div>
+            <div class="flex justify-between text-[10px]"><span class="font-bold text-slate-700">52-G</span><span id="lp-52g-st" class="mono text-emerald-600 font-bold">CLSD</span></div>
+            <div id="lp-52g-val" class="mono text-[11px] font-bold text-slate-900">28.42 MW</div>
+            <div class="flex justify-between text-[9px] text-slate-400 mono"><span>SP</span><span id="lp-52g-sp">28.42</span></div>
           </div>
-
-          <!-- Card 3: LP exhaust -->
           <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-md px-2 py-1 flex flex-col justify-between">
-            <div class="flex justify-between items-baseline">
-              <span class="text-[10px] font-semibold text-slate-500">LP exhaust</span>
-              <span id="st-lp-val" class="mono text-[11px] font-bold text-sky-700">70.3 t/h</span>
-            </div>
-            <div id="st-lp-sub" class="mono text-[9.5px] text-slate-500 truncate">9.6 kPa abs</div>
-            <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="st-lp-bar" class="h-full bg-sky-500 transition-all" style="width:54%"></div></div>
+            <div class="flex justify-between text-[10px]"><span class="font-bold text-slate-700">FC-102</span><span class="mono text-teal-700 font-bold">AUTO</span></div>
+            <div id="lp-fc-val" class="mono text-[11px] font-bold text-slate-900">75.0 t/h</div>
+            <div class="flex justify-between text-[9px] text-slate-400 mono"><span>SP</span><span id="lp-fc-sp">75.0</span></div>
           </div>
-
-          <!-- Card 4: HP / LP valves -->
           <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-md px-2 py-1 flex flex-col justify-between">
-            <div class="flex justify-between items-baseline">
-              <span class="text-[10px] font-semibold text-slate-500">HP / LP valves</span>
-              <span id="st-vlv-val" class="mono text-[11px] font-bold text-[#0066cc]">85.1 / 44.3 %</span>
-            </div>
-            <div class="space-y-0.5">
-              <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="st-hpv-bar" class="h-full bg-[#0066cc] transition-all" style="width:85%"></div></div>
-              <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="st-lpv-bar" class="h-full bg-teal-500 transition-all" style="width:44%"></div></div>
-            </div>
+            <div class="flex justify-between text-[10px]"><span class="font-bold text-slate-700">PC-102</span><span class="mono text-slate-500 font-bold">TRACK</span></div>
+            <div id="lp-pc-val" class="mono text-[11px] font-bold text-slate-900">6.18 barg</div>
+            <div class="flex justify-between text-[9px] text-slate-400 mono"><span>SP</span><span id="lp-pc-sp">6.18</span></div>
           </div>
-
-          <!-- Card 5: Generator -->
           <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-md px-2 py-1 flex flex-col justify-between">
-            <div class="flex justify-between items-baseline">
-              <span class="text-[10px] font-semibold text-slate-500">Generator</span>
-              <span id="st-gen-val" class="mono text-[11px] font-bold text-[#0066cc]">28.42 MW</span>
-            </div>
-            <div id="st-gen-sub" class="mono text-[9.5px] text-slate-500 truncate">4.00 MVAr · 0.990 lag</div>
-            <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="st-gen-bar" class="h-full bg-indigo-600 transition-all" style="width:81%"></div></div>
+            <div class="flex justify-between text-[10px]"><span class="font-bold text-slate-700">GV-101</span><span class="mono text-slate-500 font-bold">POS</span></div>
+            <div id="lp-gv-val" class="mono text-[11px] font-bold text-slate-900">98.0 %</div>
+            <div class="flex justify-between text-[9px] text-slate-400 mono"><span>CMD</span><span id="lp-gv-cmd">98.0</span></div>
           </div>
-
-          <!-- Card 6: Lube oil -->
           <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-md px-2 py-1 flex flex-col justify-between">
-            <div class="flex justify-between items-baseline">
-              <span class="text-[10px] font-semibold text-slate-500">Lube oil</span>
-              <span id="st-lube-val" class="mono text-[11px] font-bold text-emerald-700">3.20 barg</span>
-            </div>
-            <div class="mono text-[9.5px] text-slate-500 truncate">46.2 °C · OK</div>
-            <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:82%"></div></div>
+            <div class="flex justify-between text-[10px]"><span class="font-bold text-slate-700">ECV-102</span><span class="mono text-slate-500 font-bold">POS</span></div>
+            <div id="lp-ecv-val" class="mono text-[11px] font-bold text-slate-900">65.1 %</div>
+            <div class="flex justify-between text-[9px] text-slate-400 mono"><span>CMD</span><span id="lp-ecv-cmd">65.1</span></div>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT SIDEBAR (255px) -->
-      <aside class="w-[255px] bg-white border-l border-[#d6dde5] flex flex-col shrink-0 overflow-y-auto custom-scroll p-2.5 space-y-2.5">
-        <!-- Emergency shutdown -->
+      <!-- RIGHT CONTROL SIDEBAR -->
+      <aside id="right-ctrl-sidebar" class="w-[252px] bg-white border-l border-[#d6dde5] flex flex-col shrink-0 overflow-y-auto custom-scroll p-2.5 space-y-2.5">
         <div class="p-2.5 rounded-lg border border-[#d6dde5] bg-[#f8fafc] space-y-2">
+          <div class="text-[11px] font-bold text-slate-800">Emergency shutdown</div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-800"><span id="rs-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="rs-mode-title">Grid parallel</span></div>
+          <div id="rs-mode-sub" class="text-[10.5px] text-slate-500">5009 following grid dispatch.</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button onclick="triggerESD('Manual ESD')" class="py-1 rounded bg-[#b91c1c] hover:bg-red-800 text-white text-[10.5px] font-bold">Manual ESD</button>
+            <button onclick="resetESD()" class="py-1 rounded bg-white border border-slate-300 text-slate-700 text-[10.5px] font-semibold">Reset ESD</button>
+            <button onclick="openView('esd')" class="py-1 rounded bg-white border border-slate-300 text-slate-700 text-[10.5px] font-semibold">First-out</button>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-lg border border-[#d6dde5] bg-white space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-800">Emergency shutdown</span>
-            <span id="rs-grid-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Grid parallel</span>
+            <span class="text-[11px] font-bold text-slate-800">Woodward 5009</span>
+            <button onclick="openView('w5009')" class="px-2 py-1 rounded bg-[#0066cc] text-white text-[10.5px] font-semibold">Open cabinet</button>
           </div>
-          <button onclick="triggerESD('Manual ESD pushbutton')" class="w-full py-1.5 rounded-md bg-[#d92d20] hover:bg-red-700 text-white text-[11px] font-bold shadow-sm transition-colors">
-            Manual ESD
-          </button>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button onclick="resetESD()" class="py-1 rounded-md bg-white hover:bg-slate-100 border border-[#cbd5e1] text-slate-700 text-[11px] font-semibold">Reset ESD</button>
-            <button onclick="restartUnit()" class="py-1 rounded-md bg-[#0066cc] hover:bg-blue-700 text-white text-[11px] font-semibold">Restart unit</button>
+          <div class="grid grid-cols-3 gap-1 text-[10.5px]">
+            <button onclick="restartUnit()" class="py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">Start</button>
+            <button onclick="nudgeSpeed(-200)" class="py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">Controlled stop</button>
+            <button onclick="openView('startup')" class="py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">Permissives</button>
           </div>
         </div>
 
-        <!-- Woodward 5009 -->
-        <div class="p-2.5 rounded-lg border border-[#d6dde5] bg-white flex items-center justify-between">
-          <div>
-            <div class="text-[11px] font-bold text-slate-800">Woodward 5009</div>
-            <div id="rs-w5009-spd" class="mono text-[11px] font-semibold text-slate-500">3000 rpm</div>
-          </div>
-          <button onclick="openView('w5009')" class="px-2.5 py-1.5 rounded-md bg-[#0066cc] hover:bg-blue-700 text-white text-[11px] font-semibold shadow-sm">
-            Open cabinet
-          </button>
-        </div>
-
-        <!-- Load and extraction -->
-        <div class="p-2.5 rounded-lg border border-[#d6dde5] bg-white space-y-2.5">
+        <div class="p-2.5 rounded-lg border border-[#d6dde5] bg-white space-y-2">
           <div class="text-[11px] font-bold text-slate-800">Load and extraction</div>
-
+          <div class="grid grid-cols-2 gap-1 bg-slate-100 p-0.5 rounded">
+            <button onclick="setDispatchMode('GRID')" class="py-1 rounded bg-[#0066cc] text-white text-[10.5px] font-semibold">Grid dispatch</button>
+            <button onclick="setDispatchMode('LOCAL')" class="py-1 rounded text-slate-700 text-[10.5px] font-semibold">Local MW</button>
+          </div>
           <div>
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-slate-600">Load demand</span>
-              <span id="rs-load-lbl" class="mono font-bold text-[#0066cc]">28.42 MW</span>
+            <div class="flex justify-between items-center text-[10.5px] mb-1">
+              <span id="rs-load-title" class="text-slate-600">STG dispatch</span>
+              <div class="flex items-center gap-1"><input id="inp-load" type="number" step="0.5" value="28.421" onchange="setLoadDemand(this.value)" class="w-16 text-right mono text-[10.5px] border border-slate-300 rounded px-1 py-0.5"/><span class="text-slate-400">MW</span></div>
             </div>
-            <input id="sl-load" type="range" min="0" max="35" step="0.1" value="28.42" oninput="setLoadDemand(this.value)" class="w-full" />
+            <input id="sl-load" type="range" min="0" max="30" step="0.1" value="28.421" oninput="setLoadDemand(this.value)" class="w-full" />
           </div>
-
+          <div class="flex items-center justify-between text-[10.5px] pt-1 border-t border-slate-100">
+            <span id="rs-export-txt" class="font-semibold text-slate-700">4.42 MW export</span>
+            <div class="flex gap-1">
+              <button onclick="openView('gridsync')" class="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-semibold">Grid &amp; sync</button>
+              <button onclick="openView('varpower')" class="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-semibold">VAR control</button>
+            </div>
+          </div>
+          <div class="flex gap-1 pt-1">
+            <button id="btn-ext-flow" onclick="setExtMode('FLOW')" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#0066cc] text-white">Flow</button>
+            <button id="btn-ext-press" onclick="setExtMode('PRESS')" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-100 text-slate-700">Pressure</button>
+            <button onclick="openView('extmap')" class="px-2 py-1 rounded text-[11px] font-semibold bg-slate-100 text-slate-700">View map</button>
+          </div>
           <div>
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-slate-600">VAR setpoint</span>
-              <span id="rs-var-lbl" class="mono font-bold text-teal-700">4.00 MVAr</span>
+            <div class="flex justify-between items-center text-[10.5px] mb-1">
+              <span class="text-slate-600">Extraction</span>
+              <div class="flex items-center gap-1"><input id="inp-ext" type="number" step="1" value="75" onchange="setExtDemand(this.value)" class="w-12 text-right mono text-[10.5px] border border-slate-300 rounded px-1 py-0.5"/><span class="text-slate-400">t/h</span></div>
             </div>
-            <input id="sl-var" type="range" min="-12" max="15" step="0.2" value="4.0" oninput="setVarSetpoint(this.value)" class="w-full" />
+            <input id="sl-ext" type="range" min="0" max="90" step="1" value="75" oninput="setExtDemand(this.value)" class="w-full" />
           </div>
-
-          <div class="pt-1 border-t border-slate-100">
-            <div class="flex gap-1 mb-2">
-              <button id="btn-ext-flow" onclick="setExtMode('FLOW')" class="flex-1 py-1 rounded text-[11px] font-semibold bg-[#0066cc] text-white">Flow</button>
-              <button id="btn-ext-press" onclick="setExtMode('PRESS')" class="flex-1 py-1 rounded text-[11px] font-semibold bg-slate-100 text-slate-700">Pressure</button>
+          <div>
+            <div class="flex justify-between items-center text-[10.5px] mb-1">
+              <span class="text-slate-600">Nominal demand</span>
+              <div class="flex items-center gap-1"><input id="inp-nom-ext" type="number" step="1" value="75" onchange="setExtDemand(this.value)" class="w-12 text-right mono text-[10.5px] border border-slate-300 rounded px-1 py-0.5"/><span class="text-slate-400">t/h</span></div>
             </div>
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-slate-600">Extraction demand</span>
-              <span id="rs-ext-lbl" class="mono font-bold text-teal-700">75.0 t/h</span>
-            </div>
-            <input id="sl-ext" type="range" min="0" max="100" step="1" value="75" oninput="setExtDemand(this.value)" class="w-full" />
+            <input id="sl-nom-ext" type="range" min="0" max="90" step="1" value="75" oninput="setExtDemand(this.value)" class="w-full" />
           </div>
+          <div class="flex justify-between text-[10.5px] pt-1 border-t border-slate-100"><span class="text-slate-500">Actual to process</span><strong id="rs-actual-proc" class="mono">75.0 t/h</strong></div>
         </div>
 
-        <!-- Scenarios -->
         <div class="p-2.5 rounded-lg border border-[#d6dde5] bg-white space-y-1.5">
-          <div class="text-[11px] font-bold text-slate-800 mb-1">Scenarios</div>
-          <div class="grid grid-cols-2 gap-1.5 text-[10.5px]">
-            <button onclick="scenarioOpenGridTie()" class="px-2 py-1.5 rounded border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-left">Open grid tie</button>
-            <button onclick="scenarioRejectLoad()" class="px-2 py-1.5 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-left">Reject load</button>
-            <button onclick="injectFault('Remote signal loss')" class="px-2 py-1.5 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-left">Remote signal loss</button>
-            <button onclick="injectFault('VHP pressure dip')" class="px-2 py-1.5 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-left">VHP pressure dip</button>
+          <div class="flex justify-between items-center"><span class="text-[11px] font-bold text-slate-800">Scenarios</span><button onclick="openView('esd')" class="px-1.5 py-0.5 rounded border border-slate-200 text-[10px] font-semibold">All exercises</button></div>
+          <div class="flex flex-wrap gap-1 text-[10px]">
+            <button onclick="scenarioOpenGridTie()" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">Open grid tie</button>
+            <button onclick="scenarioRejectLoad()" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">Reject load</button>
+            <button onclick="injectFault('Remote signal loss')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">Remote signal loss</button>
+            <button onclick="injectFault('VHP pressure dip')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">VHP pressure dip</button>
+            <button onclick="scenarioExtBump()" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">Extraction demand +18 t/h</button>
+            <button onclick="injectFault('HP valve stuck')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold">HP valve stuck</button>
+            <button onclick="clearFaults()" class="px-2 py-1 rounded border border-slate-200 bg-slate-100 hover:bg-slate-200 font-semibold">Clear faults</button>
           </div>
-          <button onclick="clearFaults()" class="w-full py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Clear faults</button>
         </div>
       </aside>
     </section>
 
     <!-- ==================== VIEW 2: LIVE P&ID ==================== -->
     <section id="view-pid" class="view-pane hidden absolute inset-0 flex flex-col bg-white overflow-hidden">
-      <div class="h-9 border-b border-[#d6dde5] px-4 flex items-center justify-between bg-[#f7f9fb] shrink-0">
-        <span class="text-xs font-bold text-slate-700">Live P&amp;ID — STG-101 Extraction Condensing Steam Turbine</span>
-        <span class="text-[11px] text-slate-500">Click 52-G or 52-U breakers to operate</span>
+      <div class="h-9 border-b border-[#d6dde5] px-4 flex items-center justify-between bg-[#f8fafc] shrink-0">
+        <span class="text-xs font-bold text-slate-800">Live P&amp;ID <span class="text-emerald-600 ml-2">● STG-101 Extraction Condensing Steam Turbine</span></span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="savePIDSVG()" class="px-2.5 py-0.5 rounded border border-slate-300 bg-white text-[11px] font-semibold">Save SVG</button>
+        </div>
+      </div>
+      <div class="h-8 border-b border-[#e2e8f0] px-4 flex items-center justify-around bg-white text-[11px] shrink-0">
+        <span><strong class="text-amber-600">— HP steam</strong> <strong id="pid-inlet" class="mono">145.3 t/h</strong></span>
+        <span><strong class="text-emerald-600">— Extraction</strong> <strong id="pid-ext" class="mono">75.0 t/h</strong></span>
+        <span><strong class="text-sky-600">— LP exhaust</strong> <strong id="pid-lp" class="mono">70.3 t/h</strong></span>
+        <span><strong class="text-teal-700">— Process</strong> <strong id="pid-ext2" class="mono">75.0 t/h</strong></span>
+        <span><strong class="text-indigo-700">— Shaft</strong> <strong id="pid-shaft" class="mono">29.30 MW</strong></span>
+        <span><strong class="text-rose-700">— Generator</strong> <strong id="pid-mw" class="mono">28.42 MW</strong></span>
       </div>
       <div class="flex-1 overflow-auto p-3 flex items-center justify-center bg-slate-100">
-        <svg viewBox="0 0 1160 600" class="w-full h-full max-w-[1200px] bg-white border border-slate-300 rounded shadow-sm">
-          <rect width="1160" height="600" fill="#fff"/>
-          <rect x="10" y="10" width="1140" height="580" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
-          <!-- VHP Header -->
-          <rect x="30" y="130" width="120" height="46" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
-          <text x="90" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#0f4c81">VHP HEADER</text>
-          <text id="pid-vhp" x="90" y="166" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700">110.0 bar · 510°C</text>
-          <path d="M 150 153 L 340 153 L 340 215" fill="none" stroke="#0d9488" stroke-width="5" class="flow-anim"/>
-          <text id="pid-inlet" x="245" y="140" text-anchor="middle" font-size="12" font-family="JetBrains Mono" font-weight="700" fill="#0066cc">145.3 t/h</text>
-          <!-- HP & LP Turbines -->
-          <polygon points="320,215 460,190 460,315 320,290" fill="#e0f2fe" stroke="#247e96" stroke-width="2.5"/>
-          <text x="390" y="258" text-anchor="middle" font-size="15" font-weight="800" fill="#1e5e73">HP STAGE</text>
-          <rect x="290" y="247" width="490" height="10" fill="#64748b"/>
-          <polygon points="540,205 680,170 680,335 540,300" fill="#e0f2fe" stroke="#247e96" stroke-width="2.5"/>
-          <text x="610" y="258" text-anchor="middle" font-size="15" font-weight="800" fill="#1e5e73">LP STAGE</text>
-          <!-- Extraction -->
-          <path d="M 460 295 L 500 295 L 500 410 L 310 410" fill="none" stroke="#0d9488" stroke-width="4" class="flow-anim"/>
-          <rect x="155" y="385" width="155" height="48" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
-          <text x="232" y="404" text-anchor="middle" font-size="10" font-weight="700" fill="#0d9488">IPS EXTRACTION</text>
-          <text id="pid-ext" x="232" y="422" text-anchor="middle" font-size="12" font-family="JetBrains Mono" font-weight="700">75.0 t/h · 15 bar</text>
-          <!-- Condenser -->
-          <path d="M 610 320 L 610 405" fill="none" stroke="#38bdf8" stroke-width="5" class="flow-anim-slow"/>
-          <rect x="540" y="405" width="140" height="72" rx="24" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
-          <text x="610" y="435" text-anchor="middle" font-size="11" font-weight="700">CONDENSER</text>
-          <text id="pid-cond" x="610" y="456" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700" fill="#0066cc">9.6 kPa · 70.3 t/h</text>
-          <!-- Generator -->
-          <circle cx="810" cy="252" r="46" fill="#eff6ff" stroke="#1f768e" stroke-width="3"/>
-          <text x="810" y="250" text-anchor="middle" font-size="18" font-weight="800" fill="#1f768e">G-101</text>
-          <text id="pid-mw" x="810" y="320" text-anchor="middle" font-size="12" font-family="JetBrains Mono" font-weight="700" fill="#0066cc">28.42 MW</text>
-          <text id="pid-mvar" x="810" y="336" text-anchor="middle" font-size="11" font-family="JetBrains Mono" fill="#0d9488">4.00 MVAr · 3000 rpm</text>
-          <!-- Breakers -->
-          <line x1="856" y1="252" x2="910" y2="252" stroke="#1e293b" stroke-width="3"/>
+        <svg id="pid-svg" viewBox="0 0 1160 640" class="w-full h-full max-w-[1200px] bg-white border border-slate-300 shadow-sm">
+          <rect width="1160" height="640" fill="#fff"/>
+          <rect x="14" y="14" width="1132" height="612" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <!-- DCS & WOODWARD 5009 LOGIC BOXES -->
+          <rect x="42" y="28" width="175" height="125" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/>
+          <text x="52" y="45" font-size="11" font-weight="700">DCS</text><text x="115" y="45" font-size="9" fill="#64748b">Extraction demand</text>
+          <circle cx="88" cy="82" r="18" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="88" y="80" text-anchor="middle" font-size="9" font-weight="700">HC</text><text x="88" y="91" text-anchor="middle" font-size="9">102</text>
+          <circle cx="152" cy="118" r="17" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="152" y="116" text-anchor="middle" font-size="9" font-weight="700">PC</text><text x="152" y="127" text-anchor="middle" font-size="9">060</text>
+
+          <rect x="235" y="28" width="440" height="125" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/>
+          <text x="248" y="46" font-size="11" font-weight="700">WOODWARD 5009 · STG-101</text><text x="520" y="46" font-size="9" fill="#64748b">Speed / load &amp; extraction</text>
+          <circle cx="310" cy="74" r="17" fill="#fff" stroke="#334155"/><text x="310" y="72" text-anchor="middle" font-size="9" font-weight="700">FC</text><text x="310" y="83" text-anchor="middle" font-size="9">102</text>
+          <circle cx="310" cy="118" r="17" fill="#fff" stroke="#334155"/><text x="310" y="116" text-anchor="middle" font-size="9" font-weight="700">PC</text><text x="310" y="127" text-anchor="middle" font-size="9">102</text>
+          <rect x="442" y="64" width="85" height="65" fill="#fff" stroke="#334155"/><text x="484" y="86" text-anchor="middle" font-size="9.5" font-weight="700">Ratio / limit</text><text x="484" y="102" text-anchor="middle" font-size="8.5" fill="#64748b">Extraction map</text>
+          <circle cx="578" cy="86" r="19" fill="#fff" stroke="#334155"/><text x="578" y="84" text-anchor="middle" font-size="9" font-weight="700">SC</text><text x="578" y="95" text-anchor="middle" font-size="9">101</text>
+
+          <!-- VHP Steam & Valves -->
+          <rect x="45" y="232" width="95" height="36" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+          <text x="92" y="254" text-anchor="middle" font-size="11" font-weight="700">VHP steam</text>
+          <text x="92" y="284" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="700">110.00 barg</text>
+          <line x1="140" y1="250" x2="365" y2="250" stroke="#b45309" stroke-width="6" class="flow-anim"/>
+          <rect x="75" y="198" width="66" height="22" fill="#fff" stroke="#64748b"/><text id="pid-inlet2" x="108" y="213" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="700">145.3 t/h</text>
+          <text x="195" y="230" text-anchor="middle" font-size="9" font-weight="700">TTV-101</text>
+          <text id="pid-ttv" x="195" y="241" text-anchor="middle" font-size="9" font-family="JetBrains Mono">100%</text>
+          <text x="275" y="268" text-anchor="middle" font-size="9" font-weight="700">HV-101</text>
+          <text id="pid-hv-txt" x="275" y="280" text-anchor="middle" font-size="9" font-weight="700">OPEN</text>
+          <text x="360" y="230" text-anchor="middle" font-size="9" font-weight="700">GV-101</text>
+          <text id="pid-gv" x="360" y="242" text-anchor="middle" font-size="9" font-family="JetBrains Mono" font-weight="700">98.0 %</text>
+
+          <!-- IPS Safeguarding Block -->
+          <rect x="52" y="340" width="122" height="96" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+          <text x="113" y="362" text-anchor="middle" font-size="12" font-weight="700">IPS</text>
+          <text x="113" y="378" text-anchor="middle" font-size="9.5" fill="#475569">Safeguarding</text>
+          <text id="pid-ips-txt" x="113" y="422" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">NO TRIP</text>
+
+          <!-- Cutaway HP & LP Turbine -->
+          <polygon points="370,275 495,250 495,360 370,335" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/>
+          <text x="432" y="310" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">HP</text>
+          <rect x="355" y="300" width="380" height="10" fill="#64748b"/>
+          <polygon points="520,262 675,222 675,388 520,348" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/>
+          <text x="595" y="310" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">LP</text>
+          <text x="542" y="232" text-anchor="middle" font-size="9" font-weight="700">ECV-102</text>
+          <text id="pid-ecv" x="542" y="244" text-anchor="middle" font-size="9" font-family="JetBrains Mono" font-weight="700">65.1 %</text>
+
+          <!-- Extraction & Condenser -->
+          <path d="M 505 335 L 505 490 L 145 490" fill="none" stroke="#059669" stroke-width="5" class="flow-anim"/>
+          <rect x="52" y="472" width="95" height="36" fill="#fff" stroke="#334155"/><text x="99" y="494" text-anchor="middle" font-size="11" font-weight="700">Process</text>
+          <text id="pid-ext3" x="280" y="478" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono" font-weight="700" fill="#059669">75.0 t/h</text>
+          <text id="pid-hdr" x="340" y="425" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="700">6.18 barg</text>
+
+          <line x1="630" y1="378" x2="630" y2="442" stroke="#0284c7" stroke-width="5" class="flow-anim-slow"/>
+          <rect x="572" y="442" width="116" height="58" rx="22" fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>
+          <text x="630" y="476" text-anchor="middle" font-size="10" font-weight="700">E-101 Condenser</text>
+          <text id="pid-lp2" x="678" y="416" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="700" fill="#0284c7">70.3 t/h</text>
+          <text id="pid-cond" x="748" y="475" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="700">9.0 kPa abs</text>
+
+          <!-- Generator & Grid Breakers -->
+          <circle cx="795" cy="305" r="42" fill="#eff6ff" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="795" y="313" text-anchor="middle" font-size="22" font-weight="800">G</text>
+          <text x="795" y="255" text-anchor="middle" font-size="11" font-weight="700">G-101</text>
+          <text id="pid-spd" x="735" y="232" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="700">3000 rpm</text>
+          <text id="pid-mvar" x="858" y="205" text-anchor="middle" font-size="10" font-family="JetBrains Mono">4.00 MVAr</text>
+          <text id="pid-pf" x="858" y="220" text-anchor="middle" font-size="10" font-family="JetBrains Mono">0.990 lag</text>
+
+          <line x1="837" y1="305" x2="985" y2="305" stroke="#0f172a" stroke-width="3"/>
           <g onclick="toggleBreaker('52G')" class="cursor-pointer">
-            <rect id="pid-52g" x="910" y="234" width="46" height="36" rx="4" fill="#16a34a"/>
-            <text x="933" y="256" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">52-G</text>
+            <circle cx="910" cy="305" r="14" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            <text x="910" y="282" text-anchor="middle" font-size="11" font-weight="700">52-G</text>
+            <text id="pid-52g-txt" x="910" y="334" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">CLOSED</text>
           </g>
-          <line x1="956" y1="252" x2="1010" y2="252" stroke="#1e293b" stroke-width="3"/>
-          <line x1="1010" y1="140" x2="1010" y2="390" stroke="#0f172a" stroke-width="5"/>
-          <line x1="1010" y1="195" x2="1055" y2="195" stroke="#1e293b" stroke-width="3"/>
+          <line x1="985" y1="210" x2="985" y2="430" stroke="#0f172a" stroke-width="5"/>
+          <text x="1032" y="310" font-size="10" font-weight="700">Plant bus</text>
+          <line x1="985" y1="210" x2="985" y2="120" stroke="#0f172a" stroke-width="3"/>
           <g onclick="toggleBreaker('52U')" class="cursor-pointer">
-            <rect id="pid-52u" x="1055" y="177" width="46" height="36" rx="4" fill="#16a34a"/>
-            <text x="1078" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">52-U</text>
+            <circle cx="985" cy="175" r="14" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            <text x="1020" y="172" font-size="11" font-weight="700">52-U</text>
+            <text id="pid-52u-txt" x="1020" y="186" font-size="10" font-weight="700" fill="#15803d">CLOSED</text>
           </g>
-          <text x="1078" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="#0066cc">UTILITY GRID</text>
+          <text x="985" y="75" text-anchor="middle" font-size="12" font-weight="700">Utility grid</text>
+          <polygon points="985,430 970,460 1000,460" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+          <text x="985" y="480" text-anchor="middle" font-size="10" font-weight="700">Local load</text>
+          <text id="pid-plant-load" x="985" y="496" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="700">24.00 MW</text>
+
+          <!-- PCA-PROCESS BV Title Block -->
+          <rect x="745" y="538" width="380" height="80" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+          <text x="758" y="556" font-size="11" font-weight="800">PCA-PROCESS BV</text>
+          <text x="758" y="574" font-size="10" font-weight="700">STG-101 · EXTRACTION TURBINE</text>
+          <text x="758" y="590" font-size="9" fill="#475569">Steam turbine generator and process steam controls</text>
+          <text x="758" y="608" font-size="8.5" font-family="JetBrains Mono" fill="#64748b">PCA-SIM-STG-001 · Training only · Not for construction</text>
         </svg>
       </div>
     </section>
 
     <!-- ==================== VIEW 3: WOODWARD 5009 ==================== -->
-    <section id="view-w5009" class="view-pane hidden absolute inset-0 flex flex-col bg-[#1b2a41] text-slate-100 overflow-hidden">
-      <div class="h-8 bg-[#0f1c2e] border-b border-slate-700 px-3 flex items-center justify-between text-xs font-semibold">
-        <span>WOODWARD 5009 DIGITAL GOVERNOR — PC INTERFACE</span>
-        <span id="w5009-status" class="mono text-emerald-400">ONLINE · GRID PARALLEL</span>
+    <section id="view-w5009" class="view-pane hidden absolute inset-0 flex bg-[#d4d0c8] text-slate-900 overflow-hidden">
+      <!-- Left MicroNet Hardware Rack -->
+      <div class="w-[155px] bg-[#2b303a] text-slate-100 p-2 flex flex-col justify-between border-r-2 border-slate-600 shrink-0 text-[10px]">
+        <div class="space-y-2">
+          <div class="text-center border-b border-slate-600 pb-1.5"><div class="font-extrabold tracking-widest text-xs">WOODWARD</div><div class="text-[9px] text-slate-400">MicroNet TMR · 5009</div></div>
+          <div class="bg-[#1e222a] p-1.5 rounded border border-slate-600">
+            <div class="text-[8.5px] text-slate-400 text-center mb-1">CONTROL CHASSIS</div>
+            <div class="grid grid-cols-6 gap-0.5 text-center mono text-[8px]">
+              <div class="bg-slate-700 py-2 rounded-sm border border-slate-500">A<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 mx-auto mt-1"></div></div>
+              <div class="bg-slate-700 py-2 rounded-sm border border-slate-500">ST<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 mx-auto mt-1"></div></div>
+              <div class="bg-slate-700 py-2 rounded-sm border border-slate-500">B<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 mx-auto mt-1"></div></div>
+              <div class="bg-slate-700 py-2 rounded-sm border border-slate-500">ST<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 mx-auto mt-1"></div></div>
+              <div class="bg-slate-700 py-2 rounded-sm border border-slate-500">C<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 mx-auto mt-1"></div></div>
+              <div class="bg-slate-700 py-2 rounded-sm border border-slate-500">ST<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 mx-auto mt-1"></div></div>
+            </div>
+          </div>
+          <div class="bg-[#1e222a] p-1.5 rounded border border-slate-600">
+            <div class="text-[8.5px] text-slate-400 text-center mb-1">TRIP RELAYS</div>
+            <div class="grid grid-cols-3 gap-1 text-center mono text-[9px]">
+              <div class="bg-slate-200 text-slate-900 py-1.5 rounded-sm font-bold">K1<div class="w-2 h-2 rounded-full bg-emerald-500 mx-auto mt-1"></div></div>
+              <div class="bg-slate-200 text-slate-900 py-1.5 rounded-sm font-bold">K2<div class="w-2 h-2 rounded-full bg-emerald-500 mx-auto mt-1"></div></div>
+              <div class="bg-slate-200 text-slate-900 py-1.5 rounded-sm font-bold">K3<div class="w-2 h-2 rounded-full bg-emerald-500 mx-auto mt-1"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-slate-200 text-slate-900 text-center py-1 rounded font-bold mono text-[9.5px]">SC-101 / STG-101</div>
       </div>
-      <div class="flex-1 p-4 grid grid-cols-1 md:grid-cols-3 gap-4 overflow-y-auto custom-scroll">
-        <div class="bg-[#243652] border border-slate-600 rounded-lg p-3 space-y-2">
-          <div class="text-xs font-bold text-sky-300 uppercase">Governor Telemetry</div>
-          <div class="flex justify-between text-xs border-b border-slate-600 pb-1"><span>Actual Speed</span><span id="w-spd" class="mono font-bold text-white">3000 rpm</span></div>
-          <div class="flex justify-between text-xs border-b border-slate-600 pb-1"><span>Generator Load</span><span id="w-mw" class="mono font-bold text-sky-300">28.42 MW</span></div>
-          <div class="flex justify-between text-xs border-b border-slate-600 pb-1"><span>HP Valve Demand</span><span id="w-hpv" class="mono font-bold text-amber-300">85.1 %</span></div>
-          <div class="flex justify-between text-xs border-b border-slate-600 pb-1"><span>LP Valve Demand</span><span id="w-lpv" class="mono font-bold text-teal-300">44.3 %</span></div>
-          <div class="flex justify-between text-xs"><span>Trip &amp; Throttle (TTV)</span><span id="w-ttv" class="mono font-bold text-emerald-400">100.0 %</span></div>
+
+      <!-- Right 5009 PC Interface Window -->
+      <div class="flex-1 flex flex-col m-1.5 border-2 border-white shadow bg-[#d4d0c8] overflow-hidden">
+        <div class="h-7 bg-gradient-to-r from-[#0a246a] to-[#3a6ea5] text-white px-2.5 flex items-center justify-between text-xs font-bold">
+          <span>W 5009 PC Interface – [Run Mode – Start Turbine]</span>
+          <button onclick="openView('3d')" class="px-1.5 bg-[#d4d0c8] text-black text-[10px] border border-slate-600">✕</button>
         </div>
-        <div class="bg-[#243652] border border-slate-600 rounded-lg p-3 space-y-2.5">
-          <div class="text-xs font-bold text-sky-300 uppercase">Operator Controls</div>
-          <div class="flex gap-2">
-            <button onclick="nudgeSpeed(-5)" class="flex-1 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">-5 RPM</button>
-            <button onclick="nudgeSpeed(5)" class="flex-1 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">+5 RPM</button>
+        <div class="h-9 bg-[#e2ded6] border-b border-slate-400 px-2 flex items-center justify-between text-[11px]">
+          <div class="flex gap-1.5">
+            <button onclick="triggerESD('5009 Toolbar Shutdown')" class="px-2.5 py-1 bg-[#d4d0c8] border border-slate-500 font-bold text-rose-700">● Shutdown</button>
+            <button onclick="openView('alarms')" class="px-2.5 py-1 bg-[#d4d0c8] border border-slate-500 font-semibold">⚠ Alarms</button>
+            <button onclick="openView('extmap')" class="px-2.5 py-1 bg-[#d4d0c8] border border-slate-500 font-semibold">Steam map</button>
           </div>
-          <div class="flex gap-2">
-            <button onclick="resetESD()" class="flex-1 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-xs font-bold">RESET TRIP</button>
-            <button onclick="triggerESD('5009 Panel Trip')" class="flex-1 py-1.5 rounded bg-red-600 hover:bg-red-700 text-xs font-bold">ABORT / TRIP</button>
+          <div class="flex gap-2 mono text-[10.5px]">
+            <span id="w-hp-top" class="bg-white px-2 py-0.5 border border-slate-400">HP 98.0% | 145.3 t/h</span>
+            <span id="w-ext-top" class="bg-white px-2 py-0.5 border border-slate-400">Ext. 75.0 t/h</span>
+            <span id="w-lp-top" class="bg-white px-2 py-0.5 border border-slate-400">LP 65.1% | 70.3 t/h</span>
+            <span class="bg-white px-2 py-0.5 border border-slate-400 font-bold">TMR 3 / 3</span>
           </div>
-          <button onclick="restartUnit()" class="w-full py-1.5 rounded bg-[#0066cc] hover:bg-blue-600 text-xs font-bold">AUTO START &amp; LOAD</button>
         </div>
-        <div class="bg-[#243652] border border-slate-600 rounded-lg p-3 space-y-2">
-          <div class="text-xs font-bold text-sky-300 uppercase">First-Out &amp; Diagnostics</div>
-          <div class="text-xs">First-Out Cause: <strong id="w-firstout" class="text-emerald-400">None</strong></div>
-          <div class="text-xs text-slate-300">Speed Pickups ST-101 A/B/C: <strong class="text-emerald-400">3/3 HEALTHY</strong></div>
-          <div class="text-xs text-slate-300">Ratio/Limiter Matrix: <strong class="text-sky-300">DECOUPLED</strong></div>
+        <div class="flex-1 p-3 grid grid-cols-1 md:grid-cols-3 gap-3 overflow-y-auto custom-scroll">
+          <!-- Turbine Control -->
+          <div class="border border-slate-400 p-2.5 space-y-2 bg-[#dcd8cf]">
+            <div class="text-[11px] font-bold text-slate-700">Turbine control</div>
+            <div class="grid grid-cols-3 gap-1 text-[11px]">
+              <button onclick="resetESD()" class="py-1 bg-[#e6e2da] border border-slate-500 font-semibold">Reset</button>
+              <button onclick="restartUnit()" class="py-1 bg-[#e6e2da] border border-slate-500 font-bold text-emerald-700">Start</button>
+              <button onclick="nudgeSpeed(-50)" class="py-1 bg-[#e6e2da] border border-slate-500 font-semibold">Halt</button>
+            </div>
+            <div class="flex justify-between items-center text-[11px]"><span>Speed</span><span id="w-spd" class="mono font-bold bg-white px-3 py-1 border border-slate-400 w-32 text-right">3000 rpm</span></div>
+            <div class="flex justify-between items-center text-[11px]"><span>Local SP</span><span id="w-mw" class="mono font-bold bg-white px-3 py-1 border border-slate-400 w-32 text-right">28.421 MW</span></div>
+            <div class="grid grid-cols-2 gap-1 text-[11px] pt-2">
+              <button onclick="nudgeSpeed(-10)" class="py-1 bg-[#e6e2da] border border-slate-500 font-semibold">-10 RPM</button>
+              <button onclick="nudgeSpeed(10)" class="py-1 bg-[#e6e2da] border border-slate-500 font-semibold">+10 RPM</button>
+              <button onclick="nudgeSpeed(-200)" class="py-1 bg-[#e6e2da] border border-slate-500 font-semibold">Controlled Shutdown</button>
+              <button onclick="triggerESD('5009 Abort')" class="py-1 bg-[#e6e2da] border border-slate-500 font-bold text-rose-700">Abort</button>
+            </div>
+          </div>
+
+          <!-- Start sequence & TTV -->
+          <div class="border border-slate-400 p-2.5 space-y-2 bg-[#dcd8cf]">
+            <div class="text-[11px] font-bold text-slate-700">Start sequence</div>
+            <div class="flex justify-between text-[11px]"><span>Status</span><span id="w-status" class="mono font-bold bg-white px-2 py-0.5 border border-slate-400">Grid parallel</span></div>
+            <div class="flex justify-between text-[11px]"><span>Step</span><span id="w-step" class="mono font-bold bg-white px-2 py-0.5 border border-slate-400">RUN</span></div>
+            <div class="flex justify-between text-[11px]"><span>Critical band</span><span class="mono bg-white px-2 py-0.5 border border-slate-400">1450 – 1800 rpm</span></div>
+            <div class="pt-3 border-t border-slate-400 space-y-2">
+              <div class="text-[11px] font-bold text-slate-700">Trip and throttle valve</div>
+              <div class="flex justify-between text-[11px]"><span>TTV-101 travel</span><span id="w-ttv-val" class="mono font-bold bg-white px-2 py-0.5 border border-slate-400">100.0 %</span></div>
+              <div class="h-3 bg-white border border-slate-500"><div id="w-ttv-bar" class="h-full bg-[#1e5c8e]" style="width:100%"></div></div>
+              <div class="grid grid-cols-3 gap-1 text-[11px]">
+                <button onclick="sim.tripped=false;sim.ttvTarget=100;" class="py-1 bg-[#e6e2da] border border-slate-500 font-semibold">Open</button>
+                <button onclick="sim.ttvTarget=sim.ttv;" class="py-1 bg-[#e6e2da] border border-slate-500 font-semibold">Hold</button>
+                <button onclick="triggerESD('5009 TTV Close')" class="py-1 bg-[#e6e2da] border border-slate-500 font-semibold">Close</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shaft Speed Graphic & First Out -->
+          <div class="border border-slate-400 p-2.5 space-y-2 bg-[#dcd8cf]">
+            <div class="text-[11px] font-bold text-slate-700">STG-101 · Shaft speed</div>
+            <div class="flex items-center justify-around py-2">
+              <svg id="w-rotor-wheel" viewBox="0 0 100 100" class="w-20 h-20">
+                <circle cx="50" cy="50" r="46" fill="#475569" stroke="#1e293b" stroke-width="3"/>
+                <circle cx="50" cy="50" r="34" fill="#d97706" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4"/>
+                <circle cx="50" cy="50" r="14" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <line x1="50" y1="6" x2="50" y2="94" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="6" y1="50" x2="94" y2="50" stroke="#94a3b8" stroke-width="2"/>
+              </svg>
+              <div class="text-right">
+                <div class="text-[9px] font-bold text-slate-500">ACTUAL SPEED</div>
+                <div class="mono text-2xl font-extrabold text-[#0b3d75]"><span id="w-spd-big">3000</span><span class="text-xs ml-1">rpm</span></div>
+                <div id="w-hz" class="mono text-[10.5px] text-slate-600">50.00 Hz</div>
+              </div>
+            </div>
+            <div class="h-2.5 bg-white border border-slate-500"><div id="w-spd-bar" class="h-full bg-[#1e5c8e]" style="width:83%"></div></div>
+            <div class="pt-2 border-t border-slate-400 space-y-1">
+              <div class="text-[11px] font-bold text-slate-700">First out</div>
+              <div id="w-firstout" class="bg-white border border-slate-400 p-1.5 text-[11px] mono">No shutdown recorded</div>
+              <button onclick="openView('esd')" class="w-full py-1 bg-[#e6e2da] border border-slate-500 text-[11px] font-semibold">ESD panel</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== VIEW 4: EXTRACTION MAP ==================== -->
-    <section id="view-extmap" class="view-pane hidden absolute inset-0 p-3 bg-[#f7f9fb] flex flex-col overflow-hidden">
-      <div class="text-xs font-bold text-slate-700 mb-2">Willans Line Extraction Operating Map &amp; 5009 Valve Map</div>
+    <section id="view-extmap" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-800">Extraction · STG-101</span>
+        <button onclick="openView('w5009')" class="px-2.5 py-1 rounded border border-slate-300 bg-white text-[11px] font-semibold">5009 controls</button>
+      </div>
       <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-h-0">
         <div class="bg-white border border-[#d6dde5] rounded-lg p-3 flex flex-col">
-          <div class="text-xs font-semibold text-slate-600 mb-1">Inlet Steam (t/h) vs Shaft Power (MW)</div>
-          <canvas id="canvas-extmap" class="w-full flex-1"></canvas>
+          <div class="text-xs font-bold text-slate-700 mb-1">Vendor extraction map — Inlet steam (t/h) vs Shaft power (MW)</div>
+          <canvas id="canvas-extmap" width="600" height="360" class="w-full flex-1"></canvas>
         </div>
         <div class="bg-white border border-[#d6dde5] rounded-lg p-3 flex flex-col">
-          <div class="text-xs font-semibold text-slate-600 mb-1">5009 Valve Map: HP Valve (%) vs Load Demand (%)</div>
-          <canvas id="canvas-vlvmap" class="w-full flex-1"></canvas>
+          <div class="text-xs font-bold text-slate-700 mb-1">5009 valve map — HP valve (%) vs Speed/load demand (%)</div>
+          <canvas id="canvas-vlvmap" width="600" height="360" class="w-full flex-1"></canvas>
         </div>
       </div>
     </section>
 
     <!-- ==================== VIEW 5: GRID & SYNC ==================== -->
-    <section id="view-gridsync" class="view-pane hidden absolute inset-0 p-3 bg-[#f7f9fb] overflow-y-auto custom-scroll">
-      <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="bg-white border border-[#d6dde5] rounded-lg p-4 flex flex-col items-center">
-          <div class="text-xs font-bold text-slate-700 w-full mb-2">Synchroscope (25)</div>
-          <svg viewBox="0 0 220 220" class="w-48 h-48">
-            <circle cx="110" cy="110" r="100" fill="#0f172a" stroke="#334155" stroke-width="5"/>
-            <polygon points="110,16 104,28 116,28" fill="#22c55e"/>
-            <text x="52" y="62" font-size="10" font-weight="700" fill="#94a3b8">SLOW</text>
-            <text x="142" y="62" font-size="10" font-weight="700" fill="#94a3b8">FAST</text>
+    <section id="view-gridsync" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] overflow-y-auto custom-scroll">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 h-full">
+        <!-- Single Line -->
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-2.5 text-xs">
+          <div class="font-bold text-slate-800">Single line</div>
+          <div class="flex justify-between"><span>52-U · Utility tie</span><button onclick="toggleBreaker('52U')" class="px-2.5 py-0.5 rounded bg-[#0066cc] text-white font-semibold">Toggle 52-U</button></div>
+          <div class="flex justify-between"><span>52-G · Generator</span><button onclick="toggleBreaker('52G')" class="px-2.5 py-0.5 rounded bg-[#0066cc] text-white font-semibold">Toggle 52-G</button></div>
+          <div><div class="flex justify-between mb-1"><span>Plant demand</span><span class="mono font-bold"><span id="gs-pld">24</span> MW</span></div>
+            <input type="range" min="10" max="28" step="0.5" value="24" oninput="setPlantDemand(this.value);setText('gs-pld',this.value)" class="w-full"/></div>
+        </div>
+        <!-- Synchroscope -->
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-4 flex flex-col items-center justify-between">
+          <div class="w-full flex justify-between font-bold text-xs text-slate-800"><span>Synchroscope (ANSI 25)</span><span id="gs-lock-lbl" class="text-emerald-700">Locked</span></div>
+          <svg viewBox="0 0 220 220" class="w-52 h-52">
+            <circle cx="110" cy="110" r="102" fill="#1e293b" stroke="#475569" stroke-width="5"/>
+            <polygon points="110,14 104,26 116,26" fill="#22c55e"/>
+            <text x="52" y="114" font-size="11" font-weight="700" fill="#94a3b8">SLOW</text>
+            <text x="142" y="114" font-size="11" font-weight="700" fill="#94a3b8">FAST</text>
+            <text x="110" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#f8fafc">50 Hz</text>
             <g id="gs-needle" transform="rotate(0,110,110)">
-              <line x1="110" y1="110" x2="110" y2="30" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
-              <circle cx="110" cy="110" r="8" fill="#475569"/>
+              <line x1="110" y1="110" x2="110" y2="28" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="110" cy="110" r="9" fill="#64748b"/>
             </g>
           </svg>
-          <div class="flex gap-2 mt-3 w-full">
-            <button onclick="toggleBreaker('52G')" id="gs-52g-btn" class="flex-1 py-1.5 rounded bg-emerald-600 text-white text-xs font-bold">52-G CLOSED</button>
-            <button onclick="toggleBreaker('52U')" id="gs-52u-btn" class="flex-1 py-1.5 rounded bg-emerald-600 text-white text-xs font-bold">52-U CLOSED</button>
+          <div class="w-full space-y-1 text-xs">
+            <div class="flex justify-between"><span>Angle · ±10°</span><strong id="gs-angle" class="mono">0.0°</strong></div>
+            <div class="flex justify-between"><span>Slip · ±0.10 Hz</span><strong id="gs-slip" class="mono">0.000 Hz</strong></div>
+            <div class="flex gap-1.5 pt-2">
+              <button onclick="sim.autoSync=true" class="flex-1 py-1 rounded border border-slate-300 bg-slate-50 font-semibold">Auto sync</button>
+              <button onclick="nudgeSpeed(-2)" class="px-2 py-1 rounded border border-slate-300 bg-white font-semibold">-2 rpm</button>
+              <button onclick="nudgeSpeed(2)" class="px-2 py-1 rounded border border-slate-300 bg-white font-semibold">+2 rpm</button>
+            </div>
           </div>
         </div>
-        <div class="bg-white border border-[#d6dde5] rounded-lg p-4 space-y-2 text-xs">
-          <div class="font-bold text-slate-700">Generator Electricals</div>
-          <div class="flex justify-between py-1 border-b border-slate-100"><span>Active Power (P)</span><strong id="gs-p" class="mono text-[#0066cc]">28.42 MW</strong></div>
-          <div class="flex justify-between py-1 border-b border-slate-100"><span>Reactive Power (Q)</span><strong id="gs-q" class="mono text-teal-700">4.00 MVAr</strong></div>
-          <div class="flex justify-between py-1 border-b border-slate-100"><span>Apparent Power (S)</span><strong id="gs-s" class="mono">28.70 MVA</strong></div>
-          <div class="flex justify-between py-1 border-b border-slate-100"><span>Power Factor</span><strong id="gs-pf" class="mono">0.990 lag</strong></div>
-          <div class="flex justify-between py-1 border-b border-slate-100"><span>Terminal Voltage</span><strong class="mono">11.00 kV</strong></div>
-          <div class="flex justify-between py-1"><span>Stator Current</span><strong id="gs-i" class="mono">1506 A</strong></div>
+        <!-- Generator Control -->
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-2 text-xs">
+          <div class="font-bold text-slate-800">Generator control</div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Active power (P)</span><strong id="gs-p" class="mono text-[#0066cc]">28.42 MW</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Reactive power (Q)</span><strong id="gs-q" class="mono text-teal-700">4.00 MVAr</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Apparent power (S)</span><strong id="gs-s" class="mono">28.70 MVA</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Power factor</span><strong id="gs-pf" class="mono">0.990 lag</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Field current</span><strong id="gs-field" class="mono">101.33%</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Line current</span><strong id="gs-i" class="mono">1506 A</strong></div>
+          <div class="flex justify-between py-1"><span>Shaft speed</span><strong id="gs-spd" class="mono">3000.0 rpm</strong></div>
+          <div><div class="text-[11px] font-semibold text-slate-600 mt-1">VAR setpoint (-10 to +12 MVAr)</div>
+            <input type="range" min="-10" max="12" step="0.2" value="4" oninput="setVarSetpoint(this.value)" class="w-full"/></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 6: ESD ==================== -->
-    <section id="view-esd" class="view-pane hidden absolute inset-0 p-3 bg-[#f7f9fb] overflow-y-auto custom-scroll">
-      <div class="max-w-4xl mx-auto space-y-3">
-        <div id="esd-banner" class="p-3 rounded-lg border border-emerald-200 bg-emerald-50 flex items-center justify-between">
-          <span id="esd-banner-txt" class="text-xs font-bold text-emerald-900">ESD SYSTEM NORMAL — ALL INTERLOCKS CLEAR</span>
-          <div class="flex gap-2">
-            <button onclick="triggerESD('Manual ESD Panel')" class="px-3 py-1 rounded bg-[#d92d20] text-white text-xs font-bold">Manual ESD</button>
-            <button onclick="resetESD()" class="px-3 py-1 rounded bg-white border border-slate-300 text-xs font-semibold">Reset ESD</button>
+    <!-- ==================== VIEW 6: VAR & POWER ==================== -->
+    <section id="view-varpower" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] overflow-y-auto custom-scroll">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 h-full">
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-2.5 text-xs">
+          <div class="font-bold text-slate-800">G-101 · Excitation</div>
+          <div><div class="flex justify-between mb-1"><span>VAR setpoint</span><span class="mono font-bold">-10 to +12 MVAr</span></div>
+            <input type="range" min="-10" max="12" step="0.2" value="4" oninput="setVarSetpoint(this.value)" class="w-full"/></div>
+          <div><div class="flex justify-between mb-1"><span>AVR voltage reference</span><span class="mono font-bold">10.0–12.0 kV</span></div>
+            <input type="range" min="10" max="12" step="0.02" value="11.15" oninput="setAvrVoltage(this.value)" class="w-full"/></div>
+          <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="font-bold text-slate-700">Try it at 20 MW</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setLoadDemand(20);setVarSetpoint(10)" class="py-1 rounded border border-slate-300 bg-slate-50 font-semibold">Supply +10</button>
+              <button onclick="setLoadDemand(20);setVarSetpoint(0)" class="py-1 rounded border border-slate-300 bg-slate-50 font-semibold">Unity · 0</button>
+              <button onclick="setLoadDemand(20);setVarSetpoint(-10)" class="py-1 rounded border border-slate-300 bg-slate-50 font-semibold">Absorb -10</button>
+            </div>
           </div>
         </div>
-        <div class="bg-white border border-[#d6dde5] rounded-lg p-3">
-          <div class="text-xs font-bold text-slate-700 mb-2">Protection Interlocks &amp; Fault Triggers</div>
-          <table class="w-full text-xs text-left">
-            <thead><tr class="border-b border-slate-200 text-slate-500"><th class="py-1">Interlock</th><th class="py-1">Trip Setpoint</th><th class="py-1">Live</th><th class="py-1 text-right">Action</th></tr></thead>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 flex flex-col">
+          <div class="font-bold text-xs text-slate-800 mb-2">Power triangle</div>
+          <div class="grid grid-cols-3 gap-2 mb-2 text-xs">
+            <div class="p-2 rounded bg-blue-50 border border-blue-100"><div class="text-[10px] text-slate-500">P · Active</div><strong id="vp-p" class="mono text-sm text-blue-800">28.42 MW</strong></div>
+            <div class="p-2 rounded bg-rose-50 border border-rose-100"><div class="text-[10px] text-slate-500">Q · Reactive</div><strong id="vp-q" class="mono text-sm text-rose-800">+4.00 MVAr</strong></div>
+            <div class="p-2 rounded bg-emerald-50 border border-emerald-100"><div class="text-[10px] text-slate-500">S · Apparent</div><strong id="vp-s" class="mono text-sm text-emerald-800">28.70 MVA</strong></div>
+          </div>
+          <canvas id="canvas-vartri" width="460" height="280" class="w-full flex-1"></canvas>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div><span class="text-slate-500">Power factor</span><strong id="vp-pf" class="block mono">0.990 lag</strong></div>
+            <div><span class="text-slate-500">Angle φ</span><strong id="vp-phi" class="block mono">8.0°</strong></div>
+            <div><span class="text-slate-500">Line current</span><strong id="vp-i" class="block mono">1506 A</strong></div>
+          </div>
+        </div>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-2 text-xs text-slate-700 leading-relaxed">
+          <div class="font-bold text-slate-800">Reading the generator</div>
+          <p><strong>P · Active power (MW):</strong> Delivers useful mechanical shaft work via steam admission.</p>
+          <p><strong>Q · Reactive power (MVAr):</strong> Cycles between magnetic fields and bus. Positive supplies VARs; negative absorbs VARs.</p>
+          <p><strong>S · Apparent power (MVA):</strong> <span class="mono">S = √(P² + Q²)</span>. Determines stator current heating <span class="mono">I = S / (√3 × V)</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: CAPABILITY ==================== -->
+    <section id="view-capability" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] flex flex-col overflow-hidden">
+      <div class="grid grid-cols-4 gap-2 mb-2 text-xs">
+        <div class="bg-white border border-[#d6dde5] rounded p-2"><span class="text-slate-500 text-[10px]">P · Active power</span><strong id="cap-p" class="block mono text-sm text-[#0066cc]">28.42 MW</strong></div>
+        <div class="bg-white border border-[#d6dde5] rounded p-2"><span class="text-slate-500 text-[10px]">Q · Reactive power</span><strong id="cap-q" class="block mono text-sm text-purple-700">+4.00 MVAr</strong></div>
+        <div class="bg-white border border-[#d6dde5] rounded p-2"><span class="text-slate-500 text-[10px]">S · Apparent power</span><strong id="cap-s" class="block mono text-sm text-emerald-700">28.70 MVA</strong></div>
+        <div class="bg-white border border-[#d6dde5] rounded p-2"><span class="text-slate-500 text-[10px]">PF · Cos φ</span><strong id="cap-pf" class="block mono text-sm text-amber-700">0.990 lag</strong></div>
+      </div>
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-3 min-h-0">
+        <div class="lg:col-span-2 bg-white border border-[#d6dde5] rounded-lg p-3 flex flex-col">
+          <div class="text-xs font-bold text-slate-800 mb-1">Generator capability G-101 (UEL / OEL / 30 MVA Stator Limit)</div>
+          <canvas id="canvas-cap" width="680" height="360" class="w-full flex-1"></canvas>
+        </div>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold text-slate-800 mb-1">Voltage &amp; current (50.00 Hz)</div>
+            <canvas id="canvas-waves" width="320" height="140" class="w-full border border-slate-100 rounded bg-slate-50"></canvas>
+          </div>
+          <div class="space-y-2 text-xs pt-2">
+            <div><span class="text-slate-600">VAR setpoint</span><input type="range" min="-10" max="12" step="0.2" value="4" oninput="setVarSetpoint(this.value)" class="w-full"/></div>
+            <div><span class="text-slate-600">Grid dispatch MW</span><input type="range" min="0" max="30" step="0.5" value="28.42" oninput="setLoadDemand(this.value)" class="w-full"/></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: ELECTRICAL GUIDE ==================== -->
+    <section id="view-elecguide" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] flex flex-col overflow-hidden">
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-3 min-h-0">
+        <div class="lg:col-span-2 bg-white border border-[#d6dde5] rounded-lg flex flex-col overflow-hidden">
+          <div class="p-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-1">
+              <button onclick="setGlossaryFilter('All')" class="glos-cat px-2.5 py-1 rounded-md bg-[#0066cc] text-white text-[11px] font-semibold">All</button>
+              <button onclick="setGlossaryFilter('Power & units')" class="glos-cat px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">Power &amp; units</button>
+              <button onclick="setGlossaryFilter('Machine & controls')" class="glos-cat px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">Machine &amp; controls</button>
+              <button onclick="setGlossaryFilter('Grid & sync')" class="glos-cat px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">Grid &amp; sync</button>
+              <button onclick="setGlossaryFilter('Protection')" class="glos-cat px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">Protection</button>
+            </div>
+            <input id="glossary-search" type="text" placeholder="Search PF, 52-G, AVR..." oninput="renderGlossary()" class="px-2.5 py-1 border border-slate-300 rounded text-xs w-48"/>
+          </div>
+          <div id="glossary-list" class="flex-1 overflow-y-auto custom-scroll p-2"></div>
+        </div>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 flex flex-col justify-between text-xs">
+          <div class="font-bold text-slate-800">Voltage and outgoing current</div>
+          <canvas id="canvas-phasor" width="260" height="190" class="mx-auto"></canvas>
+          <div class="space-y-1 border-t border-slate-100 pt-2">
+            <div class="flex justify-between"><span>Apparent S</span><strong id="eg-s" class="mono">28.70 MVA</strong></div>
+            <div class="flex justify-between"><span>Power factor</span><strong id="eg-pf" class="mono">0.9902</strong></div>
+            <div class="flex justify-between"><span>Line current</span><strong id="eg-i" class="mono">1506 A</strong></div>
+            <div class="flex justify-between"><span>Phase angle</span><strong id="eg-phi" class="mono">φ 8.01°</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 9: START-UP ==================== -->
+    <section id="view-startup" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] overflow-y-auto custom-scroll">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-2.5 text-xs">
+          <div class="font-bold text-slate-800">Start preparation</div>
+          <div class="flex justify-between items-center"><span>Oil pump</span><button onclick="sim.oilPumpOn=!sim.oilPumpOn;updateAllUI()" class="px-2.5 py-0.5 rounded bg-[#0066cc] text-white font-semibold">Toggle</button></div>
+          <div class="flex justify-between"><span>Hydraulic pressure</span><strong id="su-oil" class="mono">3.20 barg</strong></div>
+          <div class="flex justify-between items-center"><span>Condenser vacuum</span><button onclick="sim.vacPumpOn=!sim.vacPumpOn;updateAllUI()" class="px-2.5 py-0.5 rounded bg-[#0066cc] text-white font-semibold">Toggle</button></div>
+          <div class="flex justify-between"><span>Condenser pressure</span><strong id="su-cond" class="mono">9.0 kPa abs</strong></div>
+          <div class="flex justify-between items-center"><span>HV-101</span><button onclick="sim.hv101Open=!sim.hv101Open;updateAllUI()" class="px-2.5 py-0.5 rounded bg-[#0066cc] text-white font-semibold">Open / Close</button></div>
+          <div class="flex justify-between items-center"><span>Turning gear</span><button onclick="sim.turningGear=!sim.turningGear;updateAllUI()" class="px-2.5 py-0.5 rounded border border-slate-300 font-semibold">Engage / Disengage</button></div>
+          <div class="flex justify-between"><span>TTV-101 lift</span><strong id="su-ttv" class="mono">100.0%</strong></div>
+        </div>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 text-xs">
+          <div class="font-bold text-slate-800 mb-2">Start permissives</div>
+          <div id="su-perm-list"></div>
+        </div>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-2 text-xs">
+          <div class="font-bold text-slate-800">Start sequence</div>
+          <div id="su-spd" class="mono text-2xl font-extrabold text-[#0066cc]">3000 rpm</div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>HP inlet</span><strong id="su-in" class="mono">145.3 t/h</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Extraction</span><strong id="su-ext" class="mono">75.0 t/h</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>LP exhaust</span><strong id="su-lp" class="mono">70.3 t/h</strong></div>
+          <div class="flex gap-1.5 pt-2">
+            <button onclick="restartUnit()" class="flex-1 py-1.5 rounded bg-[#0066cc] text-white font-bold">Start</button>
+            <button onclick="triggerESD('Start-up ESD')" class="flex-1 py-1.5 rounded bg-rose-600 text-white font-bold">ESD</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 10: ESD ==================== -->
+    <section id="view-esd" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] overflow-y-auto custom-scroll">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-2.5 text-xs">
+          <div id="esd-banner" class="p-2.5 rounded border border-emerald-200 bg-emerald-50"><span id="esd-banner-txt" class="font-bold text-emerald-900">No latched trip</span></div>
+          <div class="flex gap-1.5">
+            <button onclick="triggerESD('Manual ESD')" class="flex-1 py-1.5 rounded bg-[#b91c1c] text-white font-bold">Manual ESD</button>
+            <button onclick="resetESD()" class="flex-1 py-1.5 rounded border border-slate-300 font-semibold">Reset trip</button>
+          </div>
+          <div class="font-bold text-slate-700 pt-1">Simulated fault injection</div>
+          <div class="flex flex-wrap gap-1 text-[10.5px]">
+            <button onclick="toggleFaultBit('speedA','Speed A')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Speed A</button>
+            <button onclick="toggleFaultBit('speedB','Speed B')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Speed B</button>
+            <button onclick="toggleFaultBit('speedC','Speed C')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Speed C</button>
+            <button onclick="toggleFaultBit('kernelA','Kernel A')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Kernel A</button>
+            <button onclick="toggleFaultBit('kernelB','Kernel B')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Kernel B</button>
+            <button onclick="injectFault('Oil pressure loss')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Oil pressure loss</button>
+            <button onclick="injectFault('Vacuum loss')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Vacuum loss</button>
+            <button onclick="injectFault('High vibration')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">High vibration</button>
+            <button onclick="injectFault('VHP pressure dip')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">VHP pressure dip</button>
+            <button onclick="injectFault('Overspeed trip')" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Overspeed trip</button>
+            <button onclick="clearFaults()" class="px-2 py-1 rounded border border-slate-300 bg-slate-100 font-bold">Clear faults</button>
+          </div>
+        </div>
+        <div class="lg:col-span-2 bg-white border border-[#d6dde5] rounded-lg p-3 overflow-x-auto">
+          <div class="text-xs font-bold text-slate-800 mb-2">Cause and effect</div>
+          <table class="w-full text-[11px] text-left">
+            <thead><tr class="border-b border-slate-200 text-slate-500"><th class="py-1">Initiating condition</th><th class="py-1">Live value</th><th class="py-1">Training criterion</th><th class="py-1 text-right">Demand</th></tr></thead>
             <tbody id="esd-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 7: MODEL BASIS ==================== -->
-    <section id="view-basis" class="view-pane hidden absolute inset-0 p-4 bg-[#f7f9fb] overflow-y-auto custom-scroll">
-      <div class="max-w-3xl mx-auto bg-white border border-[#d6dde5] rounded-lg p-5 space-y-3 text-xs text-slate-700 leading-relaxed">
-        <h2 class="text-sm font-bold text-[#0b3d75] border-b border-slate-200 pb-2">STG-101 Steam Turbine Simulator — Model Basis</h2>
-        <p><strong>Willans Line Steam Flow:</strong> <span class="mono bg-slate-50 px-1.5 py-0.5 rounded border">m_VHP = 18.0 + 3.14·P_MW + 0.506·m_EXT</span> (t/h)</p>
-        <p><strong>LP Exhaust Flow:</strong> <span class="mono bg-slate-50 px-1.5 py-0.5 rounded border">m_LP = m_VHP - m_EXT</span> discharging to surface condenser at 9.6 kPa abs.</p>
-        <p><strong>Synchronous Generator:</strong> 35.3 MVA, 30.0 MW rated, 11.0 kV, 50 Hz, 3000 rpm. <span class="mono">S = √(P² + Q²)</span>, <span class="mono">I = S / (√3 · V)</span>.</p>
+    <!-- ==================== VIEW 11: BALANCES ==================== -->
+    <section id="view-balances" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] overflow-y-auto custom-scroll space-y-3">
+      <div class="bg-white border border-[#d6dde5] rounded-lg p-3">
+        <div class="text-xs font-bold text-slate-800 mb-2">Steam and power balance</div>
+        <svg viewBox="0 0 980 220" class="w-full max-w-[960px] mx-auto">
+          <rect x="80" y="75" width="160" height="36" fill="#f59e0b" opacity="0.8"/>
+          <text x="160" y="65" text-anchor="middle" font-size="11" font-weight="700">VHP inlet</text>
+          <text id="bal-vhp" x="160" y="98" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700" fill="#fff">145.30 t/h</text>
+          <polygon points="240,40 350,25 350,155 240,140" fill="#1e3a5f"/>
+          <text x="295" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">HP stage</text>
+          <text id="bal-hp-mw" x="295" y="108" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700" fill="#93c5fd">20.20 MW</text>
+          <path d="M 350 115 L 400 115 L 400 175 L 220 175" fill="none" stroke="#34d399" stroke-width="20"/>
+          <text id="bal-ext" x="310" y="198" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700">75.00 t/h</text>
+          <rect x="350" y="82" width="140" height="22" fill="#38bdf8"/>
+          <text id="bal-lp-flow" x="420" y="74" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700">70.30 t/h</text>
+          <polygon points="490,32 610,12 610,168 490,148" fill="#1e3a5f"/>
+          <text x="550" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">LP stage</text>
+          <text id="bal-lp-mw" x="550" y="108" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700" fill="#93c5fd">9.10 MW</text>
+          <line x1="610" y1="90" x2="700" y2="90" stroke="#64748b" stroke-width="8"/>
+          <text id="bal-shaft" x="655" y="75" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700">29.30 MW</text>
+          <rect x="700" y="55" width="140" height="70" rx="22" fill="#1e3a5f"/>
+          <text x="770" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Generator</text>
+          <text id="bal-gen" x="770" y="106" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700" fill="#93c5fd">28.42 MW</text>
+          <path d="M 590 165 L 590 190 L 710 190" fill="none" stroke="#60a5fa" stroke-width="18"/>
+          <rect x="710" y="168" width="130" height="44" rx="14" fill="#1e3a5f"/>
+          <text x="775" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Condenser</text>
+          <text id="bal-lp-flow2" x="775" y="203" text-anchor="middle" font-size="10" font-family="JetBrains Mono" fill="#93c5fd">70.30 t/h</text>
+        </svg>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-1">
+          <div class="font-bold text-slate-800 mb-1">Steam balance</div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>VHP inlet</span><strong id="bal-t-vhp" class="mono">145.300 t/h</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Extraction</span><strong id="bal-t-ext" class="mono">75.000 t/h</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>LP exhaust</span><strong id="bal-t-lp" class="mono">70.300 t/h</strong></div>
+          <div class="flex justify-between py-1"><span>Extraction pressure</span><strong id="bal-t-hdr" class="mono">6.180 barg</strong></div>
+        </div>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3 space-y-1">
+          <div class="font-bold text-slate-800 mb-1">Shaft and generator</div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Shaft speed</span><strong id="bal-t-spd" class="mono">3000.000 rpm</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Electrical output</span><strong id="bal-t-elec" class="mono">28.421 MW</strong></div>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 8: DCS HMI (DARK SCADA) ==================== -->
-    <section id="view-dcs" class="view-pane hidden absolute inset-0 bg-[#0f172a] text-slate-100 flex flex-col overflow-hidden">
-      <div class="h-9 bg-[#1e293b] border-b border-slate-700 px-3 flex items-center justify-between text-xs font-bold">
-        <span>DCS HMI — STG-101 SCADA OVERVIEW</span>
-        <button onclick="toggleDCS()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px]">Exit DCS HMI</button>
+    <!-- ==================== VIEW 12: MODEL BASIS ==================== -->
+    <section id="view-basis" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] overflow-y-auto custom-scroll">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed text-slate-700">
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-4 space-y-2.5">
+          <h2 class="text-sm font-bold text-[#0b3d75]">STG-101 · Model basis</h2>
+          <p>This simulator couples a 2-pole 11 kV synchronous generator directly to an extraction-condensing steam turbine at 3,000 rpm (50 Hz).</p>
+          <div class="font-bold text-slate-800 pt-1">Reference and reconciliation</div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>HP + LP shaft work</span><strong class="mono">20.2 + 9.1 MW</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Rated shaft / generator output</span><strong class="mono">29.30 / 28.421 MW</strong></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span>Closed steam balance</span><strong class="mono">145.3 = 75 + 70.3 t/h</strong></div>
+          <div class="font-bold text-slate-800 pt-1">Steam map and valves</div>
+          <div class="mono bg-slate-50 p-2 rounded border border-slate-200">HP valve (%) = 0.7144·S + 0.2684·P<br/>LP valve (%) = 1.1178·S - 0.4624·P</div>
+        </div>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-4 space-y-2.5">
+          <h2 class="text-sm font-bold text-[#0b3d75]">Operator guide</h2>
+          <p><strong>1. Inspect 3D Plant:</strong> Toggle Exterior/Cutaway, Hide shell, Thermal heatmap, Exploded assembly, or click any component to inspect telemetry.</p>
+          <p><strong>2. Island vs Grid Parallel:</strong> Open 52-U to transition to island frequency control; open 52-G for full load rejection training.</p>
+          <p><strong>3. Slow Visual RPM:</strong> Enable <em>Slow</em> in the top bar and slide Visual rpm to observe rotor blades cleanly without stroboscopic aliasing.</p>
+        </div>
       </div>
-      <div class="flex-1 p-4 grid grid-cols-2 md:grid-cols-4 gap-3 content-start">
-        <div class="bg-[#1e293b] border border-slate-700 rounded-lg p-3"><div class="text-[11px] text-slate-400">Turbine Speed</div><div id="dcs-spd" class="mono text-xl font-bold text-emerald-400 mt-1">3000 rpm</div></div>
-        <div class="bg-[#1e293b] border border-slate-700 rounded-lg p-3"><div class="text-[11px] text-slate-400">Active Power</div><div id="dcs-mw" class="mono text-xl font-bold text-sky-400 mt-1">28.42 MW</div></div>
-        <div class="bg-[#1e293b] border border-slate-700 rounded-lg p-3"><div class="text-[11px] text-slate-400">VHP Inlet Flow</div><div id="dcs-in" class="mono text-xl font-bold text-amber-400 mt-1">145.3 t/h</div></div>
-        <div class="bg-[#1e293b] border border-slate-700 rounded-lg p-3"><div class="text-[11px] text-slate-400">Extraction Flow</div><div id="dcs-ext" class="mono text-xl font-bold text-teal-400 mt-1">75.0 t/h</div></div>
+    </section>
+
+    <!-- ==================== VIEW 13: LIVE TRENDS ==================== -->
+    <section id="view-trends" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] flex gap-3 overflow-hidden">
+      <div class="flex-1 bg-white border border-[#d6dde5] rounded-lg p-3 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-800">Live trends (120s rolling window)</span>
+          <button onclick="exportTrendsCSV()" class="px-2.5 py-1 rounded border border-slate-300 bg-white text-[11px] font-semibold">Export CSV</button>
+        </div>
+        <canvas id="canvas-trends" width="840" height="400" class="w-full flex-1"></canvas>
+        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 text-[11px]">
+          <button onclick="setTrendPreset(['speed','power','header','ext'])" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Speed and load</button>
+          <button onclick="setTrendPreset(['ext','header','hpv','lpv'])" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Extraction</button>
+          <button onclick="setTrendPreset(['inlet','ext','lp'])" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Steam flows</button>
+          <button onclick="setTrendPreset(['power','varQ','volt','freq'])" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Grid &amp; P · Q</button>
+          <button onclick="setTrendPreset(['ttv','speed','oil','cond'])" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 font-semibold">Shutdown</button>
+        </div>
+      </div>
+      <div class="w-60 bg-white border border-[#d6dde5] rounded-lg p-3 flex flex-col overflow-y-auto custom-scroll">
+        <div class="text-xs font-bold text-slate-800 mb-2">Signals</div>
+        <div id="trends-signal-list" class="flex-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 14: ALARMS ==================== -->
+    <section id="view-alarms" class="view-pane hidden absolute inset-0 p-3 bg-[#f4f7fa] overflow-y-auto custom-scroll">
+      <div class="max-w-4xl mx-auto space-y-3">
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3">
+          <div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-slate-800">Active alarms</span><button onclick="clearFaults()" class="px-2.5 py-1 rounded bg-slate-100 text-[11px] font-semibold">Acknowledge &amp; Clear</button></div>
+          <div id="alm-active-list" class="space-y-1.5"></div>
+        </div>
+        <div class="bg-white border border-[#d6dde5] rounded-lg p-3">
+          <div class="text-xs font-bold text-slate-800 mb-2">Trip history</div>
+          <div id="alm-trip-hist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 15: DCS HMI ==================== -->
+    <section id="view-dcs" class="view-pane hidden absolute inset-0 bg-[#e9edf2] text-slate-900 flex flex-col overflow-hidden">
+      <div class="h-8 bg-[#dfe5ec] border-b border-slate-300 px-3 flex items-center justify-between text-xs font-bold">
+        <span>DCS HMI · STG-101</span>
+        <div class="flex gap-1.5">
+          <button onclick="openDCSFaceplate('52-U')" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px]">52-U</button>
+          <button onclick="openDCSFaceplate('BUS-101')" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px]">BUS-101</button>
+          <button onclick="toggleDCS()" class="px-2.5 py-0.5 rounded bg-[#0f2942] text-white text-[11px]">Exit DCS HMI</button>
+        </div>
+      </div>
+      <div class="flex-1 flex overflow-hidden relative">
+        <!-- Left Bar Meters -->
+        <div class="w-40 bg-[#dfe5ec] border-r border-slate-300 p-2 flex flex-col gap-3 shrink-0 text-[10px]">
+          <div class="grid grid-cols-2 gap-2 h-28 bg-white p-2 border border-slate-300">
+            <div class="flex flex-col items-center"><span class="font-bold">HP</span><div class="flex-1 w-4 bg-slate-200 relative my-1"><div id="dcs-fill-hp" class="absolute bottom-0 inset-x-0 bg-[#3f3224]" style="height:98%"></div></div><span id="dcs-bar-hp" class="mono font-bold">98%</span></div>
+            <div class="flex flex-col items-center"><span class="font-bold">LP</span><div class="flex-1 w-4 bg-slate-200 relative my-1"><div id="dcs-fill-lp" class="absolute bottom-0 inset-x-0 bg-[#3f3224]" style="height:65%"></div></div><span id="dcs-bar-lp" class="mono font-bold">65%</span></div>
+          </div>
+          <div class="bg-white p-2 border border-slate-300 space-y-1">
+            <div class="flex justify-between"><span>Speed</span><strong id="dcs-spd2" class="mono">3000 rpm</strong></div>
+            <div class="flex justify-between"><span>Power</span><strong id="dcs-mw" class="mono">28.42 MW</strong></div>
+            <div class="flex justify-between"><span>Extraction</span><strong id="dcs-ext" class="mono">75.0 t/h</strong></div>
+            <div class="flex justify-between"><span>Header</span><strong id="dcs-hdr" class="mono">6.18 barg</strong></div>
+          </div>
+        </div>
+        <!-- Center Graphic Mimic -->
+        <div class="flex-1 p-3 overflow-auto flex flex-col gap-2">
+          <div class="grid grid-cols-5 gap-2 text-[10.5px]">
+            <div class="bg-white border border-slate-300 p-2"><div class="font-bold text-slate-600">SC-101 Speed/load</div><div id="dcs-spd" class="mono font-bold text-sm">3000 rpm</div></div>
+            <div class="bg-white border border-slate-300 p-2"><div class="font-bold text-slate-600">FC-102 Extraction</div><div id="dcs-ext2" class="mono font-bold text-sm">75.0 t/h</div></div>
+            <div class="bg-white border border-slate-300 p-2"><div class="font-bold text-slate-600">GV-101 HP Valve</div><div id="dcs-gv" class="mono font-bold text-sm">98.0 %</div></div>
+            <div class="bg-white border border-slate-300 p-2"><div class="font-bold text-slate-600">ECV-102 LP Valve</div><div id="dcs-ecv" class="mono font-bold text-sm">65.1 %</div></div>
+            <div class="bg-white border border-slate-300 p-2"><div class="font-bold text-slate-600">IPS Safeguarding</div><div id="dcs-ips-txt" class="mono font-bold text-sm text-emerald-700">NO TRIP</div></div>
+          </div>
+          <div class="flex-1 bg-white border border-slate-300 flex items-center justify-center p-2">
+            <svg viewBox="0 0 920 340" class="w-full h-full max-w-[900px]">
+              <rect x="20" y="130" width="90" height="36" fill="#f8fafc" stroke="#334155"/><text x="65" y="152" text-anchor="middle" font-size="11" font-weight="700">VHP steam</text>
+              <line x1="110" y1="148" x2="290" y2="148" stroke="#b45309" stroke-width="5" class="flow-anim"/>
+              <text id="dcs-inlet" x="200" y="135" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700">145.3 t/h</text>
+              <polygon points="290,120 400,100 400,205 290,185" fill="#bfdbfe" stroke="#1e293b" stroke-width="2"/><text x="345" y="156" text-anchor="middle" font-size="14" font-weight="800">HP</text>
+              <rect x="280" y="148" width="350" height="9" fill="#64748b"/>
+              <polygon points="430,108 550,80 550,225 430,195" fill="#bfdbfe" stroke="#1e293b" stroke-width="2"/><text x="490" y="156" text-anchor="middle" font-size="14" font-weight="800">LP</text>
+              <path d="M 415 190 L 415 280 L 110 280" fill="none" stroke="#059669" stroke-width="4" class="flow-anim"/>
+              <text id="dcs-ext3" x="250" y="270" text-anchor="middle" font-size="11" font-family="JetBrains Mono" font-weight="700">75.0 t/h</text>
+              <circle cx="670" cy="152" r="36" fill="#eff6ff" stroke="#1e293b" stroke-width="2"/><text x="670" y="160" text-anchor="middle" font-size="18" font-weight="800">G</text>
+              <line x1="706" y1="152" x2="820" y2="152" stroke="#0f172a" stroke-width="3"/>
+              <g onclick="toggleBreaker('52G')" class="cursor-pointer"><circle cx="760" cy="152" r="12" fill="#fff" stroke="#0f172a" stroke-width="2"/><text id="dcs-52g-txt" x="760" y="178" text-anchor="middle" font-size="10" font-weight="700">CLOSED</text></g>
+              <line x1="820" y1="50" x2="820" y2="270" stroke="#0f172a" stroke-width="4"/>
+              <g onclick="openDCSFaceplate('52-U')" class="cursor-pointer"><circle cx="820" cy="95" r="12" fill="#fff" stroke="#0f172a" stroke-width="2"/><text x="850" y="98" font-size="10" font-weight="700">52-U</text></g>
+              <g onclick="openDCSFaceplate('BUS-101')" class="cursor-pointer"><rect x="785" y="245" width="70" height="28" fill="#f1f5f9" stroke="#334155"/><text id="dcs-plant-load" x="820" y="263" text-anchor="middle" font-size="10" font-family="JetBrains Mono" font-weight="700">24.00 MW</text></g>
+            </svg>
+          </div>
+        </div>
+        <!-- Faceplate Popup -->
+        <div id="dcs-faceplate" class="hidden absolute top-3 right-3 w-56 bg-white border border-slate-400 shadow-xl rounded overflow-hidden z-30">
+          <div class="bg-[#334155] text-white px-2.5 py-1.5 flex justify-between items-center text-xs font-bold"><span id="fp-tag">52-U</span><button onclick="document.getElementById('dcs-faceplate').classList.add('hidden')">✕</button></div>
+          <div class="p-2.5"><div id="fp-sub" class="text-[10.5px] text-slate-500 mb-2"></div><div id="fp-body"></div></div>
+        </div>
+      </div>
+      <div id="dcs-alarm-strip" class="h-7 px-3 flex items-center justify-between text-[11px] bg-[#e2e8f0] border-t border-slate-300 text-slate-700 shrink-0">
+        <span id="dcs-alarm-bar">No active alarms</span>
+        <div class="flex gap-1.5"><button onclick="clearFaults()" class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-semibold">Ack all</button><button onclick="openView('trends')" class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-semibold">Trends</button></div>
       </div>
     </section>
 
   </main>
 
   <!-- ==================== 3. BOTTOM STATUS BAR (30px) ==================== -->
-  <footer class="h-[30px] bg-[#f7f9fb] border-t border-[#d6dde5] px-3 flex items-center justify-between shrink-0 z-30 text-[11px]">
-    <div class="flex items-center gap-3 text-slate-600 font-medium">
-      <button onclick="openView('3d')" class="hover:text-[#0066cc]">3D plant</button>
-      <button onclick="openView('w5009')" class="hover:text-[#0066cc]">Cabinet</button>
-      <button onclick="openView('esd')" class="hover:text-[#0066cc]">Alarms</button>
-      <button onclick="openView('extmap')" class="hover:text-[#0066cc]">Trends</button>
-      <button onclick="openView('gridsync')" class="hover:text-[#0066cc]">Electrical</button>
+  <footer class="h-[30px] bg-[#f8fafc] border-t border-[#d6dde5] px-3 flex items-center justify-between shrink-0 z-30 text-[11px]">
+    <div id="ftr-nav" class="flex items-center gap-3 text-slate-600 font-medium">
+      <button onclick="openView('3d')" data-tab="3d" class="ftr-active hover:text-[#0066cc]">3D plant</button>
+      <button onclick="openView('w5009')" data-tab="w5009" class="hover:text-[#0066cc]">Cabinet</button>
+      <button onclick="openView('alarms')" data-tab="alarms" class="hover:text-[#0066cc]">Alarms</button>
+      <button onclick="openView('startup')" data-tab="startup" class="hover:text-[#0066cc]">Training</button>
+      <button onclick="openView('trends')" data-tab="trends" class="hover:text-[#0066cc]">Trends</button>
+      <button onclick="openView('gridsync')" data-tab="gridsync" class="hover:text-[#0066cc]">Electrical</button>
     </div>
-    <div id="ftr-summary" class="mono font-semibold text-slate-700">
-      Grid parallel · 3000 rpm · 28.42 MW
+    <div class="flex items-center gap-2">
+      <span id="ftr-summary" class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 mono font-bold text-[11px]">Grid parallel · 3000 rpm · 28.42 MW</span>
+      <button onclick="toggleDCS()" class="px-2.5 py-0.5 rounded bg-[#0f2942] text-white font-semibold text-[10.5px]">DCS HMI</button>
     </div>
   </footer>
 
-  <!-- ==================== SIMULATION ENGINE & HYPER-DETAILED 3D PLANT ==================== -->
+  <script src="sim.js"></script>
+  <script src="plant3d.js"></script>
+  <script src="views.js"></script>
   <script>
-    // =========================================================================
-    // 1. REAL-TIME PHYSICS SIMULATION STATE
-    // =========================================================================
-    const sim = {
-      paused: false,
-      simSpeed: 1.0,
-      activeView: '3d',
-      dcsOpen: false,
-
-      b52G: true,
-      b52U: true,
-      tripped: false,
-      firstOut: 'None',
-      alarms: [],
-
-      speed: 3000.0,
-      speedTarget: 3000.0,
-      vhpPress: 110.0,
-      vhpTemp: 510.0,
-      loadDemand: 28.42,
-      activePower: 28.42,
-      localLoad: 18.0,
-      varSetpoint: 4.00,
-      reactivePower: 4.00,
-      apparentPower: 28.70,
-      pf: 0.990,
-      lineCurrent: 1506,
-
-      extMode: 'FLOW',
-      extDemand: 75.0,
-      extFlow: 75.0,
-      inletSteam: 145.3,
-      lpExhaust: 70.3,
-      condPress: 9.6,
-      lubeOil: 3.20,
-
-      ttv: 100.0,
-      hpValve: 85.1,
-      lpValve: 44.3,
-      synchAngle: 0.0
-    };
-
-    function setSimSpeed(v) {
-      sim.simSpeed = parseFloat(v);
-      document.getElementById('hdr-speed-val').textContent = sim.simSpeed.toFixed(1) + 'x';
-    }
-    function togglePause() {
-      sim.paused = !sim.paused;
-      document.getElementById('pause-icon').textContent = sim.paused ? '▶' : '⏸';
-      document.getElementById('pause-text').textContent = sim.paused ? 'Resume' : 'Pause';
-    }
-    function resetSim() { applyPreset('normal'); }
-
-    function applyPreset(p) {
-      sim.tripped = false;
-      sim.firstOut = 'None';
-      sim.alarms = [];
-      sim.vhpPress = 110.0;
-      if (p === 'normal') {
-        sim.b52G = true; sim.b52U = true; sim.ttv = 100; sim.speed = 3000; sim.speedTarget = 3000;
-        sim.loadDemand = 28.42; sim.activePower = 28.42; sim.varSetpoint = 4.0; sim.extDemand = 75.0;
-      } else if (p === 'high_ext') {
-        sim.b52G = true; sim.b52U = true; sim.ttv = 100; sim.speed = 3000; sim.speedTarget = 3000;
-        sim.loadDemand = 26.0; sim.varSetpoint = 4.0; sim.extDemand = 90.0;
-      } else if (p === 'island') {
-        sim.b52G = true; sim.b52U = false; sim.ttv = 100; sim.speed = 3000; sim.speedTarget = 3000;
-        sim.localLoad = 18.0; sim.loadDemand = 18.0; sim.activePower = 18.0; sim.extDemand = 60.0;
-        sim.alarms.push('Utility tie 52-U open (Island mode)');
-      } else if (p === 'low_load') {
-        sim.b52G = true; sim.b52U = true; sim.ttv = 100; sim.speed = 3000; sim.speedTarget = 3000;
-        sim.loadDemand = 12.0; sim.varSetpoint = 2.0; sim.extDemand = 35.0;
-      } else if (p === 'esd_trip') {
-        triggerESD('Preset ESD Trip');
-      }
-      document.getElementById('sl-load').value = sim.loadDemand;
-      document.getElementById('sl-var').value = sim.varSetpoint;
-      document.getElementById('sl-ext').value = sim.extDemand;
-      document.getElementById('preset-select').selectedIndex = 0;
-      updateUI();
-    }
-
-    function setLoadDemand(v) { sim.loadDemand = parseFloat(v); }
-    function setVarSetpoint(v) { sim.varSetpoint = parseFloat(v); }
-    function setExtDemand(v) { sim.extDemand = parseFloat(v); }
-    function setExtMode(m) {
-      sim.extMode = m;
-      document.getElementById('btn-ext-flow').className = m === 'FLOW' ? 'flex-1 py-1 rounded text-[11px] font-semibold bg-[#0066cc] text-white' : 'flex-1 py-1 rounded text-[11px] font-semibold bg-slate-100 text-slate-700';
-      document.getElementById('btn-ext-press').className = m === 'PRESS' ? 'flex-1 py-1 rounded text-[11px] font-semibold bg-[#0066cc] text-white' : 'flex-1 py-1 rounded text-[11px] font-semibold bg-slate-100 text-slate-700';
-    }
-    function nudgeSpeed(d) { sim.speedTarget = Math.max(0, Math.min(3400, sim.speedTarget + d)); }
-
-    function triggerESD(reason) {
-      sim.tripped = true;
-      sim.firstOut = reason;
-      sim.ttv = 0;
-      sim.b52G = false;
-      if (!sim.alarms.includes(reason)) sim.alarms.unshift(reason);
-      updateUI();
-    }
-    function resetESD() {
-      sim.tripped = false;
-      sim.firstOut = 'None';
-      sim.alarms = sim.alarms.filter(a => !a.toLowerCase().includes('esd') && !a.toLowerCase().includes('trip'));
-      updateUI();
-    }
-    function restartUnit() { applyPreset('normal'); }
-
-    function toggleBreaker(b) {
-      if (b === '52G') {
-        sim.b52G = !sim.b52G;
-        if (!sim.b52G) sim.alarms.unshift('52-G Generator breaker opened');
-      } else if (b === '52U') {
-        sim.b52U = !sim.b52U;
-        if (!sim.b52U) sim.alarms.unshift('Utility tie 52-U open (Island mode)');
-        else sim.alarms = sim.alarms.filter(a => !a.includes('Island'));
-      }
-      updateUI();
-    }
-    function scenarioOpenGridTie() { if (sim.b52U) toggleBreaker('52U'); }
-    function scenarioRejectLoad() { if (sim.b52G) toggleBreaker('52G'); }
-    function injectFault(f) {
-      if (f === 'VHP pressure dip') sim.vhpPress = 86.0;
-      if (!sim.alarms.includes(f)) sim.alarms.unshift(f);
-      updateUI();
-    }
-    function clearFaults() {
-      sim.vhpPress = 110.0;
-      sim.alarms = [];
-      if (sim.tripped) resetESD();
-      updateUI();
-    }
-
-    function openView(id) {
-      sim.dcsOpen = false;
-      sim.activeView = id;
-      document.querySelectorAll('.view-pane').forEach(p => p.classList.add('hidden'));
-      document.getElementById('view-' + id).classList.remove('hidden');
-      document.querySelectorAll('#nav-tabs .nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-      if (id === '3d' && window.resize3D) setTimeout(window.resize3D, 30);
-      if (id === 'extmap') drawExtractionMaps();
-      updateUI();
-    }
-    function toggleDCS() {
-      sim.dcsOpen = !sim.dcsOpen;
-      if (sim.dcsOpen) {
-        document.querySelectorAll('.view-pane').forEach(p => p.classList.add('hidden'));
-        document.getElementById('view-dcs').classList.remove('hidden');
-      } else {
-        openView(sim.activeView);
-      }
-    }
-
-    // Physics Tick (100ms)
-    function physicsTick() {
-      if (sim.paused) return;
-      const dt = 0.1 * sim.simSpeed;
-
-      if (sim.tripped) {
-        sim.ttv = 0;
-        sim.b52G = false;
-        sim.activePower += (0 - sim.activePower) * Math.min(1, dt * 3.0);
-        sim.reactivePower += (0 - sim.reactivePower) * Math.min(1, dt * 3.0);
-        sim.speed = Math.max(0, sim.speed - 260 * dt);
-        sim.extFlow += (0 - sim.extFlow) * Math.min(1, dt * 2.5);
-      } else {
-        sim.ttv += (100 - sim.ttv) * Math.min(1, dt * 4.0);
-        if (sim.b52G && sim.b52U) {
-          sim.speed += (3000 - sim.speed) * Math.min(1, dt * 4.0);
-          const maxP = (sim.vhpPress / 110.0) * 35.0;
-          sim.activePower += (Math.min(maxP, sim.loadDemand) - sim.activePower) * Math.min(1, dt * 1.8);
-          sim.synchAngle = 0;
-        } else if (sim.b52G && !sim.b52U) {
-          // Island mode with slight droop
-          const targetIsland = sim.localLoad;
-          sim.activePower += (targetIsland - sim.activePower) * Math.min(1, dt * 2.2);
-          sim.speed += (sim.speedTarget - sim.speed) * Math.min(1, dt * 2.0);
-          sim.synchAngle = (sim.synchAngle + 35 * dt) % 360;
-        } else {
-          sim.activePower += (0 - sim.activePower) * Math.min(1, dt * 3.0);
-          sim.speed += (sim.speedTarget - sim.speed) * Math.min(1, dt * 1.2);
-          sim.synchAngle = (sim.synchAngle + 60 * dt) % 360;
-        }
-        const tgtExt = sim.speed > 2600 ? sim.extDemand : 0;
-        sim.extFlow += (tgtExt - sim.extFlow) * Math.min(1, dt * 1.8);
-        const tgtQ = sim.b52G ? sim.varSetpoint : 0;
-        sim.reactivePower += (tgtQ - sim.reactivePower) * Math.min(1, dt * 2.2);
-      }
-
-      if (sim.speed < 40) {
-        sim.inletSteam = 0;
-        sim.lpExhaust = 0;
-      } else {
-        sim.inletSteam = Math.max(0, 18.0 * (sim.speed / 3000) + 3.14 * sim.activePower + 0.506 * sim.extFlow);
-        sim.lpExhaust = Math.max(0, sim.inletSteam - sim.extFlow);
-      }
-
-      sim.hpValve = sim.tripped ? 0 : Math.min(100, (sim.inletSteam / 170.7) * 100);
-      sim.lpValve = sim.tripped ? 0 : Math.min(100, (sim.lpExhaust / 158.7) * 100);
-      sim.apparentPower = Math.hypot(sim.activePower, sim.reactivePower);
-      sim.pf = sim.apparentPower > 0.05 ? sim.activePower / sim.apparentPower : 1.0;
-      sim.lineCurrent = (sim.apparentPower * 1000) / (Math.sqrt(3) * 11.0);
-
-      updateUI();
-      if (sim.activeView === 'extmap') drawExtractionMaps();
-    }
-
-    function updateUI() {
-      const pfType = sim.reactivePower >= 0 ? 'lag' : 'lead';
-      const modeStr = sim.tripped ? 'TRIPPED · ESD ACTIVE' : (sim.b52G && sim.b52U ? 'Unit running · grid parallel' : (sim.b52G && !sim.b52U ? 'Unit running · island' : 'Unit running · no-load'));
-
-      // Header Alarms
-      const aCount = sim.alarms.length;
-      document.getElementById('hdr-alarm-text').textContent = 'Alarms ' + aCount;
-      const aBtn = document.getElementById('hdr-alarms-btn');
-      const aDot = document.getElementById('hdr-alarm-dot');
-      if (aCount > 0 || sim.tripped) {
-        aBtn.className = 'px-2.5 py-1 rounded-full bg-[#d92d20] border border-red-700 text-white text-[11px] font-bold flex items-center gap-1.5';
-        aDot.className = 'w-2 h-2 rounded-full bg-white animate-pulse';
-      } else {
-        aBtn.className = 'px-2.5 py-1 rounded-full bg-slate-100 border border-[#d6dde5] text-slate-700 text-[11px] font-bold flex items-center gap-1.5';
-        aDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      }
-
-      // Left Sidebar Live Values
-      document.getElementById('lv-speed').textContent = Math.round(sim.speed) + ' rpm';
-      document.getElementById('lv-mw').textContent = sim.activePower.toFixed(2) + ' MW';
-      document.getElementById('lv-mvar').textContent = sim.reactivePower.toFixed(2) + ' MVAr';
-      document.getElementById('lv-mva').textContent = sim.apparentPower.toFixed(2) + ' MVA';
-      document.getElementById('lv-inlet').textContent = sim.inletSteam.toFixed(1) + ' t/h';
-      document.getElementById('lv-ext').textContent = sim.extFlow.toFixed(1) + ' t/h';
-      document.getElementById('lv-lp').textContent = sim.lpExhaust.toFixed(1) + ' t/h';
-      document.getElementById('lv-proc').textContent = sim.extFlow.toFixed(1) + ' t/h';
-      document.getElementById('lv-cond').textContent = sim.condPress.toFixed(1) + ' kPa';
-      document.getElementById('lv-lube').textContent = sim.lubeOil.toFixed(2) + ' barg';
-
-      // Top-Right 3D HUD Card
-      const hPill = document.getElementById('hud-status-pill');
-      hPill.textContent = modeStr;
-      hPill.className = sim.tripped ? 'px-2.5 py-1 rounded-full bg-[#d92d20] text-white text-[11px] font-bold shadow-sm'
-        : (!sim.b52U ? 'px-2.5 py-1 rounded-full bg-amber-600 text-white text-[11px] font-bold shadow-sm'
-        : 'px-2.5 py-1 rounded-full bg-[#16803c] text-white text-[11px] font-bold shadow-sm');
-      document.getElementById('hud-speed').textContent = Math.round(sim.speed) + ' rpm';
-      document.getElementById('hud-mw').textContent = sim.activePower.toFixed(2) + ' MW';
-      document.getElementById('hud-inlet').textContent = sim.inletSteam.toFixed(1) + ' t/h';
-      document.getElementById('hud-ext').textContent = sim.extFlow.toFixed(1) + ' t/h';
-
-      // Bottom Live Instrumentation Strip
-      document.getElementById('st-vhp-val').textContent = sim.inletSteam.toFixed(1) + ' t/h';
-      document.getElementById('st-vhp-sub').textContent = `${sim.vhpPress.toFixed(1)} bar · ${sim.vhpTemp.toFixed(0)} °C`;
-      document.getElementById('st-vhp-bar').style.width = Math.min(100, (sim.inletSteam / 190) * 100) + '%';
-      document.getElementById('st-ext-val').textContent = sim.extFlow.toFixed(1) + ' t/h';
-      document.getElementById('st-ext-bar').style.width = Math.min(100, sim.extFlow) + '%';
-      document.getElementById('st-lp-val').textContent = sim.lpExhaust.toFixed(1) + ' t/h';
-      document.getElementById('st-lp-bar').style.width = Math.min(100, (sim.lpExhaust / 130) * 100) + '%';
-      document.getElementById('st-vlv-val').textContent = `${sim.hpValve.toFixed(1)} / ${sim.lpValve.toFixed(1)} %`;
-      document.getElementById('st-hpv-bar').style.width = sim.hpValve + '%';
-      document.getElementById('st-lpv-bar').style.width = sim.lpValve + '%';
-      document.getElementById('st-gen-val').textContent = sim.activePower.toFixed(2) + ' MW';
-      document.getElementById('st-gen-sub').textContent = `${sim.reactivePower.toFixed(2)} MVAr · ${sim.pf.toFixed(3)} ${pfType}`;
-      document.getElementById('st-gen-bar').style.width = Math.min(100, (sim.activePower / 35) * 100) + '%';
-
-      // Right Sidebar
-      const gBadge = document.getElementById('rs-grid-badge');
-      gBadge.textContent = sim.tripped ? 'Tripped' : (sim.b52U ? 'Grid parallel' : 'Island');
-      gBadge.className = sim.tripped ? 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800'
-        : (!sim.b52U ? 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800'
-        : 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800');
-      document.getElementById('rs-w5009-spd').textContent = Math.round(sim.speed) + ' rpm';
-      document.getElementById('rs-load-lbl').textContent = sim.loadDemand.toFixed(2) + ' MW';
-      document.getElementById('rs-var-lbl').textContent = sim.varSetpoint.toFixed(2) + ' MVAr';
-      document.getElementById('rs-ext-lbl').textContent = sim.extDemand.toFixed(1) + ' t/h';
-
-      // Footer
-      document.getElementById('ftr-summary').textContent = `${sim.tripped ? 'ESD Tripped' : (sim.b52U ? 'Grid parallel' : 'Island')} · ${Math.round(sim.speed)} rpm · ${sim.activePower.toFixed(2)} MW`;
-
-      // Secondary Tabs
-      document.getElementById('pid-vhp').textContent = `${sim.vhpPress.toFixed(1)} bar · 510°C`;
-      document.getElementById('pid-inlet').textContent = sim.inletSteam.toFixed(1) + ' t/h';
-      document.getElementById('pid-ext').textContent = `${sim.extFlow.toFixed(1)} t/h · 15 bar`;
-      document.getElementById('pid-cond').textContent = `${sim.condPress.toFixed(1)} kPa · ${sim.lpExhaust.toFixed(1)} t/h`;
-      document.getElementById('pid-mw').textContent = sim.activePower.toFixed(2) + ' MW';
-      document.getElementById('pid-mvar').textContent = `${sim.reactivePower.toFixed(2)} MVAr · ${Math.round(sim.speed)} rpm`;
-      document.getElementById('pid-52g').setAttribute('fill', sim.b52G ? '#16a34a' : '#94a3b8');
-      document.getElementById('pid-52u').setAttribute('fill', sim.b52U ? '#16a34a' : '#f59e0b');
-
-      document.getElementById('w-spd').textContent = Math.round(sim.speed) + ' rpm';
-      document.getElementById('w-mw').textContent = sim.activePower.toFixed(2) + ' MW';
-      document.getElementById('w-hpv').textContent = sim.hpValve.toFixed(1) + ' %';
-      document.getElementById('w-lpv').textContent = sim.lpValve.toFixed(1) + ' %';
-      document.getElementById('w-ttv').textContent = sim.ttv.toFixed(1) + ' %';
-      document.getElementById('w-firstout').textContent = sim.firstOut;
-
-      document.getElementById('gs-needle').setAttribute('transform', `rotate(${sim.synchAngle.toFixed(1)},110,110)`);
-      document.getElementById('gs-p').textContent = sim.activePower.toFixed(2) + ' MW';
-      document.getElementById('gs-q').textContent = sim.reactivePower.toFixed(2) + ' MVAr';
-      document.getElementById('gs-s').textContent = sim.apparentPower.toFixed(2) + ' MVA';
-      document.getElementById('gs-pf').textContent = `${sim.pf.toFixed(3)} ${pfType}`;
-      document.getElementById('gs-i').textContent = Math.round(sim.lineCurrent) + ' A';
-      document.getElementById('gs-52g-btn').textContent = sim.b52G ? '52-G CLOSED' : '52-G OPEN';
-      document.getElementById('gs-52u-btn').textContent = sim.b52U ? '52-U CLOSED' : '52-U OPEN';
-
-      document.getElementById('dcs-spd').textContent = Math.round(sim.speed) + ' rpm';
-      document.getElementById('dcs-mw').textContent = sim.activePower.toFixed(2) + ' MW';
-      document.getElementById('dcs-in').textContent = sim.inletSteam.toFixed(1) + ' t/h';
-      document.getElementById('dcs-ext').textContent = sim.extFlow.toFixed(1) + ' t/h';
-
-      // ESD Table
-      const esdB = document.getElementById('esd-banner');
-      esdB.className = sim.tripped ? 'p-3 rounded-lg border border-red-300 bg-red-50 flex items-center justify-between' : 'p-3 rounded-lg border border-emerald-200 bg-emerald-50 flex items-center justify-between';
-      document.getElementById('esd-banner-txt').textContent = sim.tripped ? `ESD TRIPPED — FIRST-OUT: ${sim.firstOut}` : 'ESD SYSTEM NORMAL — ALL INTERLOCKS CLEAR';
-      const rows = [
-        ['Overspeed (5009)', '> 3300 rpm', Math.round(sim.speed) + ' rpm', 'Overspeed Trip'],
-        ['Lube Oil Low', '< 1.20 barg', sim.lubeOil.toFixed(2) + ' barg', 'Low Lube Oil Trip'],
-        ['Condenser High', '> 25.0 kPa', sim.condPress.toFixed(1) + ' kPa', 'High Condenser Press']
-      ];
-      document.getElementById('esd-tbody').innerHTML = rows.map(r => `
-        <tr><td class="py-1.5 font-semibold">${r[0]}</td><td class="py-1.5 mono text-slate-500">${r[1]}</td><td class="py-1.5 mono font-bold">${r[2]}</td>
-        <td class="py-1.5 text-right"><button onclick="triggerESD('${r[3]}')" class="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-semibold">Test Trip</button></td></tr>
-      `).join('');
-    }
-
-    function drawExtractionMaps() {
-      const c1 = document.getElementById('canvas-extmap');
-      const c2 = document.getElementById('canvas-vlvmap');
-      if (!c1 || !c2) return;
-      [c1, c2].forEach(c => { c.width = c.clientWidth || 420; c.height = c.clientHeight || 280; });
-      const ctx1 = c1.getContext('2d');
-      const w = c1.width, h = c1.height;
-      ctx1.clearRect(0,0,w,h);
-      ctx1.strokeStyle = '#94a3b8'; ctx1.beginPath(); ctx1.moveTo(45,15); ctx1.lineTo(45,h-30); ctx1.lineTo(w-15,h-30); ctx1.stroke();
-      // Envelope
-      ctx1.fillStyle = 'rgba(22,163,74,0.16)'; ctx1.strokeStyle = '#16a34a'; ctx1.beginPath();
-      ctx1.moveTo(45, h-55); ctx1.lineTo(w-30, h-160); ctx1.lineTo(w-30, 30); ctx1.lineTo(120, 95); ctx1.lineTo(45, h-120); ctx1.closePath(); ctx1.fill(); ctx1.stroke();
-      // Live point
-      const px = 45 + (sim.activePower / 35) * (w - 75);
-      const py = (h - 30) - (sim.inletSteam / 200) * (h - 50);
-      ctx1.fillStyle = '#d92d20'; ctx1.beginPath(); ctx1.arc(px, py, 6, 0, Math.PI*2); ctx1.fill();
-
-      const ctx2 = c2.getContext('2d');
-      ctx2.clearRect(0,0,w,h);
-      ctx2.strokeStyle = '#94a3b8'; ctx2.beginPath(); ctx2.moveTo(45,15); ctx2.lineTo(45,h-30); ctx2.lineTo(w-15,h-30); ctx2.stroke();
-      ctx2.fillStyle = 'rgba(0,102,204,0.14)'; ctx2.strokeStyle = '#0066cc'; ctx2.beginPath();
-      ctx2.moveTo(45, h-30); ctx2.lineTo(w-30, h-150); ctx2.lineTo(w-30, 25); ctx2.lineTo(45, h-145); ctx2.closePath(); ctx2.fill(); ctx2.stroke();
-      const vx = 45 + (sim.activePower / 35) * (w - 75);
-      const vy = (h - 30) - (sim.hpValve / 100) * (h - 50);
-      ctx2.fillStyle = '#0066cc'; ctx2.beginPath(); ctx2.arc(vx, vy, 6, 0, Math.PI*2); ctx2.fill();
-    }
-
-    // =========================================================================
-    // 2. HYPER-DETAILED THREE.JS 3D PLANT (CAD-GRADE PROCEDURAL GEOMETRY)
-    // =========================================================================
-    let scene, camera, renderer, controls;
-    let rotorGroup, exciterRotorGroup;
-    let cutawayCaps = [], mainShells = [];
-    let ttvIndicatorBand, gvPistonRod, ecvPistonRod;
-    let nozzleWindows = [];
-    let flowGroup, vhpParticles = [], extParticles = [], lpParticles = [], fluxParticles = [], extChevrons = [];
-    let operatorGroup, opLeftLeg, opRightLeg, opLeftArm, opRightArm, opHead;
-
-    let state3D = {
-      cutaway: true,
-      xray: false,
-      labels: true,
-      flow: true,
-      cameraMode: 'free', // 'free' | 'follow'
-      camLerpTarget: null,
-      camLerpPos: null
-    };
-
-    // Equipment camera focus presets
-    const EQUIP_VIEWS = {
-      full:       { pos: [2.5, 9.2, 16.5],  tgt: [0.5, 2.2, 0.0] },
-      vhp:        { pos: [-11.5, 6.2, 8.5], tgt: [-8.2, 3.2, 0.0] },
-      ttv:        { pos: [-8.8, 5.2, 6.8],  tgt: [-6.8, 3.0, 0.2] },
-      gv:         { pos: [-5.2, 5.8, 6.5],  tgt: [-4.2, 3.6, 0.0] },
-      ecv:        { pos: [-1.2, 5.8, 6.5],  tgt: [-1.0, 3.8, 0.0] },
-      turbine:    { pos: [-2.2, 4.8, 7.8],  tgt: [-1.2, 2.4, 0.0] },
-      condenser:  { pos: [1.5, 2.8, 7.2],   tgt: [1.2, 1.1, 0.2] },
-      extraction: { pos: [-3.5, 4.2, 8.8],  tgt: [-2.8, 1.5, 3.2] },
-      pickups:    { pos: [3.8, 3.8, 5.5],   tgt: [3.8, 2.4, 0.0] },
-      generator:  { pos: [7.8, 4.8, 7.6],   tgt: [7.4, 2.4, 0.0] },
-      exciter:    { pos: [13.2, 4.2, 5.5],  tgt: [10.6, 2.4, 0.0] },
-      cabinet:    { pos: [11.5, 3.8, 8.8],  tgt: [9.2, 1.5, 4.8] },
-      lube:       { pos: [-6.8, 3.8, 8.2],  tgt: [-6.5, 1.2, 4.0] }
-    };
-
-    // 3D Floating Callout Labels
-    const CALLOUTS = [
-      { id: 'ttv',        label: 'Trip valve',    pos: new THREE.Vector3(-6.8, 4.4, 0.2) },
-      { id: 'gv',         label: 'HP governor',   pos: new THREE.Vector3(-4.2, 5.3, 0.0) },
-      { id: 'ecv',        label: 'LP valve',      pos: new THREE.Vector3(-1.0, 5.4, 0.0) },
-      { id: 'extraction', label: 'Extraction',    pos: new THREE.Vector3(-2.8, 2.0, 3.3) },
-      { id: 'condenser',  label: 'Condenser',     pos: new THREE.Vector3(1.2, 1.2, 1.6) },
-      { id: 'generator',  label: 'Generator',     pos: new THREE.Vector3(7.4, 4.4, 0.0) },
-      { id: 'cabinet',    label: 'Woodward 5009', pos: new THREE.Vector3(9.2, 2.8, 4.8) }
-    ];
-    let calloutElems = [];
-
-    // Patrolling Field Operator Waypoints around the yellow walkway
-    const OP_WAYPOINTS = [
-      { pos: new THREE.Vector3(-8.2, 0, 5.6),  look: new THREE.Vector3(-6.8, 2.5, 0.2), name: 'TTV-101 Trip valve' },
-      { pos: new THREE.Vector3(-6.4, 0, 5.8),  look: new THREE.Vector3(-6.5, 1.2, 4.0), name: 'Lube oil console' },
-      { pos: new THREE.Vector3(-2.6, 0, 5.8),  look: new THREE.Vector3(-2.8, 1.6, 3.2), name: 'IPS Extraction header' },
-      { pos: new THREE.Vector3(1.4, 0, 5.8),   look: new THREE.Vector3(1.2, 1.2, 0.5),  name: 'Surface condenser' },
-      { pos: new THREE.Vector3(6.8, 0, 5.8),   look: new THREE.Vector3(7.4, 2.4, 0.0),  name: 'G-101 Sync generator' },
-      { pos: new THREE.Vector3(10.6, 0, 6.2),  look: new THREE.Vector3(9.2, 1.6, 4.8),  name: 'Woodward 5009 cabinet' },
-      { pos: new THREE.Vector3(12.2, 0, 0.0),  look: new THREE.Vector3(10.6, 2.2, 0.0), name: 'EX-101 Brushless exciter' },
-      { pos: new THREE.Vector3(10.0, 0, -5.2), look: new THREE.Vector3(6.5, 2.2, 0.0),  name: 'Generator rear side' },
-      { pos: new THREE.Vector3(-1.5, 0, -5.2), look: new THREE.Vector3(-1.5, 2.4, 0.0), name: 'Turbine rear casing' },
-      { pos: new THREE.Vector3(-9.5, 0, -4.8), look: new THREE.Vector3(-8.2, 3.0, 0.0), name: 'VHP steam header' }
-    ];
-    let opState = { idx: 0, t: 0, pauseTimer: 0, walkPhase: 0 };
-
-    // Procedural Textures
-    function createFloorTexture() {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#dce2e8';
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#cbd4de';
-      ctx.lineWidth = 2;
-      for (let i = 0; i <= 512; i += 64) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(16, 16);
-      return tex;
-    }
-
-    function createCabinetDoorTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 512;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#475569';
-      ctx.fillRect(0, 0, 256, 512);
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 8; ctx.strokeRect(4,4,248,504);
-      // Glowing blue Woodward 5009 HMI Screen
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(28, 42, 200, 140);
-      ctx.fillStyle = '#0284c7'; ctx.fillRect(34, 48, 188, 128);
-      ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 16px monospace'; ctx.fillText('WOODWARD 5009', 46, 76);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px monospace'; ctx.fillText('3000 RPM', 48, 118);
-      ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 18px monospace'; ctx.fillText('28.42 MW', 48, 152);
-      // LEDs
-      ['#22c55e','#22c55e','#f59e0b','#ef4444'].forEach((col, i) => {
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(54 + i*48, 222, 10, 0, Math.PI*2); ctx.fill();
-      });
-      // Selector switches
-      ctx.fillStyle = '#1e293b';
-      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(64 + i*64, 285, 14, 0, Math.PI*2); ctx.fill(); }
-      // Red mushroom E-Stop
-      ctx.fillStyle = '#facc15'; ctx.fillRect(92, 330, 72, 72);
-      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(128, 366, 24, 0, Math.PI*2); ctx.fill();
-      return new THREE.CanvasTexture(c);
-    }
-
-    function addBoltRing(parent, radius, count, xPos, mat) {
-      const boltGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.12, 6);
-      for (let i = 0; i < count; i++) {
-        const a = (i / count) * Math.PI * 2;
-        const b = new THREE.Mesh(boltGeo, mat);
-        b.rotation.z = Math.PI / 2;
-        b.position.set(xPos, Math.sin(a) * radius, Math.cos(a) * radius);
-        parent.add(b);
-      }
-    }
-
-    function init3DPlant() {
-      const mount = document.getElementById('three-mount');
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xedf2f7);
-      scene.fog = new THREE.Fog(0xedf2f7, 26, 62);
-
-      camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 0.1, 120);
-      camera.position.set(...EQUIP_VIEWS.full.pos);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-      renderer.setSize(mount.clientWidth, mount.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
-      mount.appendChild(renderer.domElement);
-
-      controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.target.set(...EQUIP_VIEWS.full.tgt);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.07;
-      controls.maxPolarAngle = Math.PI / 2 - 0.03;
-      controls.minDistance = 3.5;
-      controls.maxDistance = 34;
-
-      // Daylight Studio Lighting
-      const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.78);
-      scene.add(hemi);
-
-      const dir = new THREE.DirectionalLight(0xfffcf5, 1.05);
-      dir.position.set(14, 22, 16);
-      dir.castShadow = true;
-      dir.shadow.mapSize.width = 2048;
-      dir.shadow.mapSize.height = 2048;
-      dir.shadow.camera.near = 2;
-      dir.shadow.camera.far = 55;
-      const d = 16;
-      dir.shadow.camera.left = -d; dir.shadow.camera.right = d;
-      dir.shadow.camera.top = d; dir.shadow.camera.bottom = -d;
-      dir.shadow.bias = -0.0005;
-      scene.add(dir);
-
-      const fill = new THREE.DirectionalLight(0xdbeafe, 0.45);
-      fill.position.set(-14, 10, -12);
-      scene.add(fill);
-
-      // Shared PBR Materials
-      const matTealCasing = new THREE.MeshStandardMaterial({ color: 0x247e96, metalness: 0.38, roughness: 0.44 });
-      const matGenTeal    = new THREE.MeshStandardMaterial({ color: 0x1f768e, metalness: 0.38, roughness: 0.42 });
-      const matPipeSilver = new THREE.MeshStandardMaterial({ color: 0xcfd6dd, metalness: 0.45, roughness: 0.35 });
-      const matDarkSteel  = new THREE.MeshStandardMaterial({ color: 0x3c4550, metalness: 0.55, roughness: 0.5 });
-      const matMidSlate   = new THREE.MeshStandardMaterial({ color: 0x525e6b, metalness: 0.45, roughness: 0.55 });
-      const matRotorSteel = new THREE.MeshStandardMaterial({ color: 0xb8c2cc, metalness: 0.84, roughness: 0.22 });
-      const matBladeSteel = new THREE.MeshStandardMaterial({ color: 0xdce4ec, metalness: 0.88, roughness: 0.18 });
-      const matCopper     = new THREE.MeshStandardMaterial({ color: 0xd96b27, metalness: 0.78, roughness: 0.28 });
-      const matBrass      = new THREE.MeshStandardMaterial({ color: 0xd4a024, metalness: 0.75, roughness: 0.3 });
-      const matRedAct     = new THREE.MeshStandardMaterial({ color: 0xd92d20, metalness: 0.3, roughness: 0.4 });
-      const matGreenVlv   = new THREE.MeshStandardMaterial({ color: 0x1e8a6e, metalness: 0.35, roughness: 0.42 });
-      const matCutRim     = new THREE.MeshStandardMaterial({ color: 0xc2ccd6, metalness: 0.7, roughness: 0.25 });
-
-      // ---------------------------------------------------------------------
-      // 1. TURBINE HALL FLOOR, YELLOW SAFETY PERIMETER & CONCRETE PLINTH
-      // ---------------------------------------------------------------------
-      const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(80, 80),
-        new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.88 })
-      );
-      floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
-      scene.add(floor);
-
-      // Yellow safety walkway perimeter lines
-      const matYellow = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.6 });
-      const borderFront = new THREE.Mesh(new THREE.BoxGeometry(24.5, 0.02, 0.18), matYellow);
-      borderFront.position.set(0.8, 0.01, 5.1); scene.add(borderFront);
-      const borderRear = borderFront.clone(); borderRear.position.z = -4.6; scene.add(borderRear);
-      const borderLeft = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 9.88), matYellow);
-      borderLeft.position.set(-11.4, 0.01, 0.25); scene.add(borderLeft);
-      const borderRight = borderLeft.clone(); borderRight.position.x = 13.0; scene.add(borderRight);
-
-      // Corner Safety Bollards
-      [[-11.3, 5.0], [12.9, 5.0], [-11.3, -4.5], [12.9, -4.5]].forEach(([bx, bz]) => {
-        const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.95, 12), matYellow);
-        bol.position.set(bx, 0.475, bz); bol.castShadow = true; scene.add(bol);
-      });
-
-      // Heavy Concrete & Steel Foundation Plinth (with recessed condenser bay at X = -0.2..+2.8)
-      const plinthLeft = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.3, 4.4), matDarkSteel);
-      plinthLeft.position.set(-3.8, 0.65, 0); plinthLeft.receiveShadow = true; plinthLeft.castShadow = true; scene.add(plinthLeft);
-
-      const plinthRight = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.3, 4.4), matDarkSteel);
-      plinthRight.position.set(7.4, 0.65, 0); plinthRight.receiveShadow = true; plinthRight.castShadow = true; scene.add(plinthRight);
-
-      // Condenser bay back wall & side piers
-      const bayRear = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.3, 1.0), matMidSlate);
-      bayRear.position.set(1.2, 0.65, -1.7); bayRear.receiveShadow = true; scene.add(bayRear);
-
-      // ---------------------------------------------------------------------
-      // 2. VHP STEAM HEADER, STEEL PORTAL & TRIP VALVE (TTV-101)
-      // ---------------------------------------------------------------------
-      // Steel H-Beam Support Portal
-      [-9.2, -7.2].forEach(px => {
-        [-1.2, 1.2].forEach(pz => {
-          const col = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.2, 0.18), matDarkSteel);
-          col.position.set(px, 2.1, pz); col.castShadow = true; scene.add(col);
-        });
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 2.6), matDarkSteel);
-        beam.position.set(px, 4.1, 0); scene.add(beam);
-      });
-
-      // VHP Main Insulated Pipe
-      const vhpVert = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.6, 20), matPipeSilver);
-      vhpVert.position.set(-8.6, 1.8, 0.2); vhpVert.castShadow = true; scene.add(vhpVert);
-      const vhpHoriz = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.8, 20), matPipeSilver);
-      vhpHoriz.rotation.z = Math.PI / 2; vhpHoriz.position.set(-6.9, 3.4, 0.2); vhpHoriz.castShadow = true; scene.add(vhpHoriz);
-
-      // TTV-101 Trip Valve Body & Hydraulic Actuator
-      const ttvBody = new THREE.Mesh(new THREE.SphereGeometry(0.54, 20, 20), matMidSlate);
-      ttvBody.position.set(-6.8, 3.4, 0.2); ttvBody.castShadow = true; scene.add(ttvBody);
-      const ttvCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.95, 18), matRedAct);
-      ttvCyl.position.set(-6.8, 4.25, 0.2); ttvCyl.castShadow = true; scene.add(ttvCyl);
-      ttvIndicatorBand = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.14, 18), matYellow);
-      ttvIndicatorBand.position.set(-6.8, 4.4, 0.2); scene.add(ttvIndicatorBand);
-
-      // ---------------------------------------------------------------------
-      // 3. HP GOVERNOR (GV-101), HP TURBINE CASING & 6-STAGE BLADED ROTOR
-      // ---------------------------------------------------------------------
-      const shaftY = 2.45;
-      rotorGroup = new THREE.Group();
-      rotorGroup.position.set(0, shaftY, 0);
-      scene.add(rotorGroup);
-
-      // Main Forged Shaft (HP -> LP -> Coupling -> Generator)
-      const mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 15.8, 24), matRotorSteel);
-      mainShaft.rotation.z = Math.PI / 2;
-      mainShaft.position.x = 2.2;
-      rotorGroup.add(mainShaft);
-
-      // 6 HP Rotor Discs with individual angled metallic blades
-      for (let s = 0; s < 6; s++) {
-        const xPos = -4.9 + s * 0.54;
-        const r = 0.58 + s * 0.045;
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.14, 24), matRotorSteel);
-        disc.rotation.z = Math.PI / 2; disc.position.x = xPos;
-        rotorGroup.add(disc);
-        const bladeCount = 24;
-        for (let b = 0; b < bladeCount; b++) {
-          const ang = (b / bladeCount) * Math.PI * 2;
-          const bl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.03), matBladeSteel);
-          bl.position.set(xPos, Math.sin(ang) * (r + 0.09), Math.cos(ang) * (r + 0.09));
-          bl.rotation.x = -ang;
-          bl.rotation.y = 0.35;
-          rotorGroup.add(bl);
-        }
-      }
-
-      // HP Casing Lower/Rear Shell (permanent) + Separable Front-Upper Cutaway Cap
-      const hpLower = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.02, 3.6, 28, 1, false, Math.PI * 0.5, Math.PI * 1.5), matTealCasing.clone());
-      hpLower.rotation.z = Math.PI / 2; hpLower.position.set(-3.55, shaftY, 0); hpLower.castShadow = true;
-      scene.add(hpLower); mainShells.push(hpLower);
-
-      const hpCap = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.02, 3.6, 28, 1, false, 0, Math.PI * 0.5), matTealCasing.clone());
-      hpCap.rotation.z = Math.PI / 2; hpCap.position.set(-3.55, shaftY, 0); hpCap.castShadow = true;
-      scene.add(hpCap); cutawayCaps.push(hpCap);
-
-      // Horizontal Bolted Split Flange along HP Casing
-      const hpFlange = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.16, 2.65), matTealCasing);
-      hpFlange.position.set(-3.55, shaftY, 0); scene.add(hpFlange);
-      // Machined Silver Cutaway Rim
-      const hpRim = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.06, 0.14), matCutRim);
-      hpRim.position.set(-3.55, shaftY + 1.05, 0.02); scene.add(hpRim);
-
-      // 6 Glowing Amber Admission Nozzle-Box Windows along HP upper chest
-      for (let i = 0; i < 6; i++) {
-        const wMat = new THREE.MeshStandardMaterial({ color: 0xff9f1c, emissive: 0xff8c00, emissiveIntensity: 0.9, roughness: 0.2 });
-        const win = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.1), wMat);
-        win.position.set(-4.85 + i * 0.52, shaftY + 1.12, 0.35);
-        scene.add(win);
-        nozzleWindows.push(wMat);
-      }
-
-      // GV-101 HP Governor Servo-Actuator Column
-      const gvBase = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.9, 18), matMidSlate);
-      gvBase.position.set(-4.2, shaftY + 1.4, 0); gvBase.castShadow = true; scene.add(gvBase);
-      gvPistonRod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 12), matBladeSteel);
-      gvPistonRod.position.set(-4.2, shaftY + 2.0, 0); scene.add(gvPistonRod);
-      const gvTop = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.65, 18), matTealCasing);
-      gvTop.position.set(-4.2, shaftY + 2.45, 0); gvTop.castShadow = true; scene.add(gvTop);
-
-      // ---------------------------------------------------------------------
-      // 4. LP CONTROL VALVE (ECV-102), CONICAL LP CASING & 5-STAGE LP ROTOR
-      // ---------------------------------------------------------------------
-      for (let s = 0; s < 5; s++) {
-        const xPos = -0.75 + s * 0.76;
-        const r = 0.78 + s * 0.16;
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.16, 26), matRotorSteel);
-        disc.rotation.z = Math.PI / 2; disc.position.x = xPos;
-        rotorGroup.add(disc);
-        const bladeCount = 28;
-        for (let b = 0; b < bladeCount; b++) {
-          const ang = (b / bladeCount) * Math.PI * 2;
-          const bl = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.28 + s * 0.06, 0.035), matBladeSteel);
-          bl.position.set(xPos, Math.sin(ang) * (r + 0.14 + s * 0.03), Math.cos(ang) * (r + 0.14 + s * 0.03));
-          bl.rotation.x = -ang;
-          bl.rotation.y = 0.38;
-          rotorGroup.add(bl);
-        }
-      }
-
-      // LP Conical Lower/Rear Shell + Cutaway Cap
-      const lpLower = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.15, 4.1, 30, 1, false, Math.PI * 0.5, Math.PI * 1.5), matTealCasing.clone());
-      lpLower.rotation.z = Math.PI / 2; lpLower.position.set(0.85, shaftY, 0); lpLower.castShadow = true;
-      scene.add(lpLower); mainShells.push(lpLower);
-
-      const lpCap = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.15, 4.1, 30, 1, false, 0, Math.PI * 0.5), matTealCasing.clone());
-      lpCap.rotation.z = Math.PI / 2; lpCap.position.set(0.85, shaftY, 0); lpCap.castShadow = true;
-      scene.add(lpCap); cutawayCaps.push(lpCap);
-
-      // ECV-102 LP Control Valve Yoke
-      const ecvBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.85, 18), matMidSlate);
-      ecvBase.position.set(-1.0, shaftY + 1.55, 0); ecvBase.castShadow = true; scene.add(ecvBase);
-      ecvPistonRod = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.65, 12), matBladeSteel);
-      ecvPistonRod.position.set(-1.0, shaftY + 2.15, 0); scene.add(ecvPistonRod);
-      const ecvTop = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.55, 18), matTealCasing);
-      ecvTop.position.set(-1.0, shaftY + 2.55, 0); ecvTop.castShadow = true; scene.add(ecvTop);
-
-      // ---------------------------------------------------------------------
-      // 5. IPS EXTRACTION PIPING & INLINE GREEN CONTROL VALVE (Front-Left)
-      // ---------------------------------------------------------------------
-      const extPipe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 3.2, 20), matPipeSilver);
-      extPipe1.rotation.x = Math.PI / 2; extPipe1.position.set(-1.6, 1.65, 1.7); extPipe1.castShadow = true; scene.add(extPipe1);
-
-      const extPipe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 5.2, 20), matPipeSilver);
-      extPipe2.rotation.z = Math.PI / 2; extPipe2.position.set(-4.1, 1.65, 3.25); extPipe2.castShadow = true; scene.add(extPipe2);
-
-      // Elbow + Teal Bolted Flanges + T-Saddle Support
-      const extElbow = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), matTealCasing);
-      extElbow.position.set(-1.6, 1.65, 3.25); scene.add(extElbow);
-      const extSaddle = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.5, 0.55), matDarkSteel);
-      extSaddle.position.set(-4.8, 0.75, 3.25); scene.add(extSaddle);
-
-      // Inline Green Extraction Valve & Transmitter
-      const extVlv = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.75, 18), matGreenVlv);
-      extVlv.rotation.z = Math.PI / 2; extVlv.position.set(-3.1, 1.65, 3.25); extVlv.castShadow = true; scene.add(extVlv);
-      const extBonnet = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.65, 14), matGreenVlv);
-      extBonnet.position.set(-3.1, 2.15, 3.25); scene.add(extBonnet);
-
-      // ---------------------------------------------------------------------
-      // 6. SURFACE CONDENSER (Directly Underneath LP Turbine)
-      // ---------------------------------------------------------------------
-      const condShell = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 3.0, 26), matMidSlate);
-      condShell.rotation.x = Math.PI / 2; condShell.position.set(1.2, 1.05, 0.2); condShell.castShadow = true; scene.add(condShell);
-
-      // Bolted Circular Cast-Steel Front Waterbox Cover
-      const wbCover = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.22, 26), new THREE.MeshStandardMaterial({ color: 0x74828f, metalness: 0.5, roughness: 0.45 }));
-      wbCover.rotation.x = Math.PI / 2; wbCover.position.set(1.2, 1.05, 1.75); scene.add(wbCover);
-      // Ring of circumferential hex bolts on waterbox
-      const wbBoltGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.08, 6);
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        const b = new THREE.Mesh(wbBoltGeo, matDarkSteel);
-        b.rotation.x = Math.PI / 2;
-        b.position.set(1.2 + Math.cos(a) * 0.85, 1.05 + Math.sin(a) * 0.85, 1.88);
-        scene.add(b);
-      }
-      // Cooling water pipes
-      const cwIn = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.6, 14), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 }));
-      cwIn.rotation.z = Math.PI / 2; cwIn.position.set(2.4, 0.65, 1.2); scene.add(cwIn);
-
-      // ---------------------------------------------------------------------
-      // 7. BEARING PEDESTAL, SPEED PICKUPS (ST-101) & COUPLING
-      // ---------------------------------------------------------------------
-      const brgPed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.45, 1.6), matTealCasing);
-      brgPed.position.set(3.8, 1.95, 0); brgPed.castShadow = true; scene.add(brgPed);
-      // Bolted Coupling on rotorGroup
-      const cpl = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 18), matRotorSteel);
-      cpl.rotation.z = Math.PI / 2; cpl.position.x = 4.55; rotorGroup.add(cpl);
-      // 3 Speed Pickup Probes
-      [-0.2, 0, 0.2].forEach(zOff => {
-        const probe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.35, 8), matBrass);
-        probe.position.set(3.8, 2.85, zOff); scene.add(probe);
-      });
-
-      // ---------------------------------------------------------------------
-      // 8. SYNCHRONOUS GENERATOR (G-101) WITH COPPER-WOUND CUTAWAY & EXCITER
-      // ---------------------------------------------------------------------
-      // Outer Stator Housing (Lower/Rear + Cutaway Front-Upper)
-      const genLower = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.62, 4.4, 30, 1, false, Math.PI * 0.5, Math.PI * 1.5), matGenTeal.clone());
-      genLower.rotation.z = Math.PI / 2; genLower.position.set(7.4, shaftY, 0); genLower.castShadow = true;
-      scene.add(genLower); mainShells.push(genLower);
-
-      const genCap = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.62, 4.4, 30, 1, false, 0, Math.PI * 0.5), matGenTeal.clone());
-      genCap.rotation.z = Math.PI / 2; genCap.position.set(7.4, shaftY, 0); genCap.castShadow = true;
-      scene.add(genCap); cutawayCaps.push(genCap);
-
-      // Top Air-to-Water Cooler Hood
-      const coolerHood = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.72, 2.2), matMidSlate);
-      coolerHood.position.set(7.4, shaftY + 1.85, -0.15); coolerHood.castShadow = true; scene.add(coolerHood);
-
-      // Laminated Steel Stator Core + 24 Gleaming Copper Stator Bars & End-Winding Baskets
-      const statorCore = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 1.36, 3.1, 28, 1, true, Math.PI * 0.5, Math.PI * 1.5), matDarkSteel);
-      statorCore.rotation.z = Math.PI / 2; statorCore.position.set(7.4, shaftY, 0); scene.add(statorCore);
-
-      for (let i = 0; i < 26; i++) {
-        const a = (i / 26) * Math.PI * 2;
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.085, 0.085), matCopper);
-        bar.position.set(7.4, shaftY + Math.sin(a) * 1.24, Math.cos(a) * 1.24);
-        bar.rotation.x = -a;
-        scene.add(bar);
-      }
-      // Copper End-Winding Torus Baskets at both ends of stator
-      [5.55, 9.25].forEach(ex => {
-        const basket = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.16, 12, 28), matCopper);
-        basket.rotation.y = Math.PI / 2; basket.position.set(ex, shaftY, 0); scene.add(basket);
-      });
-
-      // Spinning Generator Rotor with Copper Field Slots
-      const genRotor = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 3.6, 24), matRotorSteel);
-      genRotor.rotation.z = Math.PI / 2; genRotor.position.x = 7.4; rotorGroup.add(genRotor);
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const fSlot = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.07, 0.12), matCopper);
-        fSlot.position.set(7.4, Math.sin(a) * 0.85, Math.cos(a) * 0.85);
-        fSlot.rotation.x = -a;
-        rotorGroup.add(fSlot);
-      }
-
-      // EX-101 Brushless Exciter (Far Right)
-      const excLower = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 1.5, 22, 1, false, Math.PI * 0.5, Math.PI * 1.5), matGenTeal.clone());
-      excLower.rotation.z = Math.PI / 2; excLower.position.set(10.6, shaftY, 0); scene.add(excLower); mainShells.push(excLower);
-      const excCap = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 1.5, 22, 1, false, 0, Math.PI * 0.5), matGenTeal.clone());
-      excCap.rotation.z = Math.PI / 2; excCap.position.set(10.6, shaftY, 0); scene.add(excCap); cutawayCaps.push(excCap);
-      const excWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.9, 18), matCopper);
-      excWheel.rotation.z = Math.PI / 2; excWheel.position.x = 10.6; rotorGroup.add(excWheel);
-
-      // ---------------------------------------------------------------------
-      // 9. LUBE OIL CONSOLE SKID (Front-Left, X = -6.5, Z = +4.0)
-      // ---------------------------------------------------------------------
-      const lubeGroup = new THREE.Group();
-      lubeGroup.position.set(-6.5, 0, 4.0);
-      const oilTank = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 1.25), matMidSlate);
-      oilTank.position.y = 0.55; oilTank.castShadow = true; lubeGroup.add(oilTank);
-      // Twin Duplex Filters
-      [-0.55, -0.15].forEach(fx => {
-        const flt = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.85, 14), matTealCasing);
-        flt.position.set(fx, 1.45, 0.25); lubeGroup.add(flt);
-      });
-      // Two Motor Pumps
-      [0.4, 0.85].forEach(px => {
-        const pmp = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.65, 14), matDarkSteel);
-        pmp.position.set(px, 1.35, -0.2); lubeGroup.add(pmp);
-      });
-      scene.add(lubeGroup);
-
-      // ---------------------------------------------------------------------
-      // 10. WOODWARD 5009 LOCAL CONTROL CABINET (Front-Right, X = 9.2, Z = 4.8)
-      // ---------------------------------------------------------------------
-      const cabGroup = new THREE.Group();
-      cabGroup.position.set(9.2, 0, 4.8);
-      cabGroup.rotation.y = -0.32;
-      const cabPlinth = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.18, 0.88), matDarkSteel);
-      cabPlinth.position.y = 0.09; cabGroup.add(cabPlinth);
-      const cabMats = [
-        matMidSlate, matMidSlate, matMidSlate, matMidSlate,
-        new THREE.MeshStandardMaterial({ map: createCabinetDoorTexture(), roughness: 0.4 }),
-        matMidSlate
-      ];
-      const cabBody = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.15, 0.78), cabMats);
-      cabBody.position.y = 1.25; cabBody.castShadow = true; cabGroup.add(cabBody);
-      scene.add(cabGroup);
-
-      // ---------------------------------------------------------------------
-      // 11. ANIMATED FLOW PARTICLES & EXTRACTION CHEVRONS
-      // ---------------------------------------------------------------------
-      flowGroup = new THREE.Group();
-      scene.add(flowGroup);
-
-      const pGeo = new THREE.SphereGeometry(0.085, 8, 8);
-      const matHot = new THREE.MeshBasicMaterial({ color: 0xff9f1c });
-      const matExt = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-      const matCool = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      const matFlux = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
-
-      for (let i = 0; i < 20; i++) {
-        const m = new THREE.Mesh(pGeo, matHot); m.userData = { t: i / 20 }; flowGroup.add(m); vhpParticles.push(m);
-      }
-      for (let i = 0; i < 14; i++) {
-        const m = new THREE.Mesh(pGeo, matExt); m.userData = { t: i / 14 }; flowGroup.add(m); extParticles.push(m);
-      }
-      for (let i = 0; i < 18; i++) {
-        const m = new THREE.Mesh(pGeo, matCool); m.userData = { t: i / 18 }; flowGroup.add(m); lpParticles.push(m);
-      }
-      for (let i = 0; i < 16; i++) {
-        const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), matFlux); m.userData = { a: (i/16)*Math.PI*2, x: 5.8 + (i%4)*1.05 }; flowGroup.add(m); fluxParticles.push(m);
-      }
-      // Glowing Orange Extraction Flow Rings along IPS pipe
-      for (let i = 0; i < 5; i++) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.03, 8, 18), matExt);
-        ring.rotation.y = Math.PI / 2;
-        ring.userData = { t: i / 5 };
-        flowGroup.add(ring);
-        extChevrons.push(ring);
-      }
-
-      // ---------------------------------------------------------------------
-      // 12. ARTICULATED PATROLLING FIELD OPERATOR (1.75m scale)
-      // ---------------------------------------------------------------------
-      operatorGroup = new THREE.Group();
-      const matNavy = new THREE.MeshStandardMaterial({ color: 0x1d3b6e, roughness: 0.7 });
-      const matHiVis = new THREE.MeshStandardMaterial({ color: 0xd8eb2a, emissive: 0x84cc16, emissiveIntensity: 0.25 });
-      const matSkin = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
-      const matBoot = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.24), matNavy);
-      torso.position.y = 1.12; torso.castShadow = true; operatorGroup.add(torso);
-      const stripe1 = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.25), matHiVis);
-      stripe1.position.y = 1.18; operatorGroup.add(stripe1);
-      const stripe2 = stripe1.clone(); stripe2.position.y = 1.02; operatorGroup.add(stripe2);
-
-      opHead = new THREE.Group(); opHead.position.y = 1.54;
-      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), matSkin);
-      opHead.add(headMesh);
-      const hardHat = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10, 0, Math.PI*2, 0, Math.PI*0.58), new THREE.MeshStandardMaterial({ color: 0xf4c41c, roughness: 0.3 }));
-      hardHat.position.y = 0.04; opHead.add(hardHat);
-      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 14), new THREE.MeshStandardMaterial({ color: 0xf4c41c }));
-      brim.position.set(0, 0.04, 0.03); opHead.add(brim);
-      operatorGroup.add(opHead);
-
-      // Articulated Legs & Arms
-      const legGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.78, 10);
-      opLeftLeg = new THREE.Group(); opLeftLeg.position.set(-0.11, 0.82, 0);
-      const ll = new THREE.Mesh(legGeo, matNavy); ll.position.y = -0.39; opLeftLeg.add(ll);
-      const lb = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.2), matBoot); lb.position.set(0, -0.77, 0.04); opLeftLeg.add(lb);
-      operatorGroup.add(opLeftLeg);
-
-      opRightLeg = opLeftLeg.clone(); opRightLeg.position.x = 0.11; operatorGroup.add(opRightLeg);
-
-      const armGeo = new THREE.CylinderGeometry(0.055, 0.05, 0.56, 10);
-      opLeftArm = new THREE.Group(); opLeftArm.position.set(-0.27, 1.36, 0);
-      const la = new THREE.Mesh(armGeo, matNavy); la.position.y = -0.26; opLeftArm.add(la);
-      operatorGroup.add(opLeftArm);
-
-      opRightArm = opLeftArm.clone(); opRightArm.position.x = 0.27; operatorGroup.add(opRightArm);
-
-      operatorGroup.position.copy(OP_WAYPOINTS[0].pos);
-      scene.add(operatorGroup);
-
-      // Apply initial Cutaway state
-      applyShellVisibility();
-
-      // Create Floating Callout DOM Elements
-      const lblLayer = document.getElementById('labels-layer');
-      calloutElems = CALLOUTS.map(c => {
-        const el = document.createElement('div');
-        el.className = 'callout-3d';
-        el.textContent = c.label;
-        el.onclick = () => focusEquipment(c.id);
-        lblLayer.appendChild(el);
-        return el;
-      });
-
-      window.resize3D = () => {
-        const w = mount.clientWidth, h = mount.clientHeight;
-        if (w > 0 && h > 0) {
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-          renderer.setSize(w, h);
-        }
-      };
-      window.addEventListener('resize', window.resize3D);
-    }
-
-    // -----------------------------------------------------------------------
-    // 3D CONTROLS & TOGGLES
-    // -----------------------------------------------------------------------
-    function applyShellVisibility() {
-      cutawayCaps.forEach(m => {
-        if (state3D.xray) {
-          m.visible = true;
-          m.material.transparent = true;
-          m.material.opacity = 0.24;
-        } else if (state3D.cutaway) {
-          m.visible = false;
-        } else {
-          m.visible = true;
-          m.material.transparent = false;
-          m.material.opacity = 1.0;
-        }
-      });
-      mainShells.forEach(m => {
-        m.material.transparent = state3D.xray;
-        m.material.opacity = state3D.xray ? 0.34 : 1.0;
-      });
-    }
-
-    function toggleCutaway() {
-      state3D.cutaway = !state3D.cutaway;
-      if (state3D.cutaway) state3D.xray = false;
-      document.getElementById('btn-cutaway').classList.toggle('active', state3D.cutaway);
-      document.getElementById('btn-xray').classList.toggle('active', state3D.xray);
-      applyShellVisibility();
-    }
-
-    function toggleXray() {
-      state3D.xray = !state3D.xray;
-      if (state3D.xray) state3D.cutaway = false;
-      document.getElementById('btn-xray').classList.toggle('active', state3D.xray);
-      document.getElementById('btn-cutaway').classList.toggle('active', state3D.cutaway);
-      applyShellVisibility();
-    }
-
-    function toggleLabels() {
-      state3D.labels = !state3D.labels;
-      document.getElementById('btn-labels').classList.toggle('active', state3D.labels);
-      document.getElementById('labels-layer').style.display = state3D.labels ? 'block' : 'none';
-      document.getElementById('leader-svg').style.display = state3D.labels ? 'block' : 'none';
-    }
-
-    function toggleFlow() {
-      state3D.flow = !state3D.flow;
-      document.getElementById('btn-flow').classList.toggle('active', state3D.flow);
-      if (flowGroup) flowGroup.visible = state3D.flow;
-    }
-
-    function setCameraMode(mode) {
-      state3D.cameraMode = mode;
-      document.getElementById('btn-cam-free').classList.toggle('active', mode === 'free');
-      document.getElementById('btn-cam-follow').classList.toggle('active', mode === 'follow');
-      controls.enabled = (mode === 'free');
-      if (mode === 'free') {
-        document.getElementById('hud-bottom-pill').textContent = 'Drag to orbit · Scroll to zoom · Click equipment to inspect';
-      }
-    }
-
-    function focusEquipment(key) {
-      const v = EQUIP_VIEWS[key];
-      if (!v) return;
-      setCameraMode('free');
-      state3D.camLerpPos = new THREE.Vector3(...v.pos);
-      state3D.camLerpTarget = new THREE.Vector3(...v.tgt);
-    }
-
-    function saveSnapshotPNG() {
-      const a = document.createElement('a');
-      a.href = renderer.domElement.toDataURL('image/png');
-      a.download = 'PCA-STG101-3D-Plant.png';
-      a.click();
-    }
-
-    function toggleFullScreen3D() {
-      const el = document.getElementById('viewport-wrapper');
-      if (!document.fullscreenElement) el.requestFullscreen().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
-    }
-
-    // -----------------------------------------------------------------------
-    // 3D ANIMATION LOOP
-    // -----------------------------------------------------------------------
-    function animate3D() {
-      requestAnimationFrame(animate3D);
-      if (sim.activeView !== '3d' || sim.dcsOpen) return;
-
-      const speedFactor = sim.paused ? 0 : sim.simSpeed;
-
-      // 1. Spin Turbine & Generator Rotor proportional to RPM
-      rotorGroup.rotation.x += (sim.speed / 3000) * 0.24 * speedFactor;
-
-      // 2. Live Valve Strokes (TTV indicator, GV piston, ECV piston)
-      if (ttvIndicatorBand) ttvIndicatorBand.position.y = 4.05 + (sim.ttv / 100) * 0.38;
-      if (gvPistonRod) gvPistonRod.position.y = 2.45 + 1.82 + (sim.hpValve / 100) * 0.28;
-      if (ecvPistonRod) ecvPistonRod.position.y = 2.45 + 1.98 + (sim.lpValve / 100) * 0.28;
-
-      // 3. Glowing Admission Nozzle Windows scaled by load
-      const glow = sim.tripped ? 0.05 : 0.25 + (sim.activePower / 35) * 1.1;
-      nozzleWindows.forEach(m => m.emissiveIntensity = glow);
-
-      // 4. Animate Steam, Extraction, LP & Generator Flux Particles
-      if (state3D.flow && !sim.paused) {
-        const hasSteam = sim.inletSteam > 2;
-        const vhpRate = (sim.inletSteam / 150) * 0.012 * speedFactor;
-        vhpParticles.forEach(p => {
-          p.visible = hasSteam;
-          p.userData.t = (p.userData.t + vhpRate) % 1;
-          const t = p.userData.t;
-          p.position.set(-8.6 + t * 6.8, 3.4 - Math.max(0, t - 0.35) * 1.1, 0.2 * (1 - t));
-        });
-
-        const extRate = (sim.extFlow / 80) * 0.012 * speedFactor;
-        extParticles.forEach(p => {
-          p.visible = sim.extFlow > 2;
-          p.userData.t = (p.userData.t + extRate) % 1;
-          const t = p.userData.t;
-          p.position.set(-1.6 - t * 4.8, 1.65, 3.25);
-        });
-        extChevrons.forEach(r => {
-          r.visible = sim.extFlow > 2;
-          r.userData.t = (r.userData.t + extRate * 0.7) % 1;
-          r.position.set(-1.7 - r.userData.t * 4.6, 1.65, 3.25);
-        });
-
-        const lpRate = (sim.lpExhaust / 80) * 0.011 * speedFactor;
-        lpParticles.forEach(p => {
-          p.visible = sim.lpExhaust > 2;
-          p.userData.t = (p.userData.t + lpRate) % 1;
-          const t = p.userData.t;
-          p.position.set(-0.8 + t * 3.0, 2.5 - t * 1.35, Math.sin(t * 8) * 0.35);
-        });
-
-        const fluxRate = (sim.apparentPower / 30) * 0.06 * speedFactor;
-        fluxParticles.forEach(p => {
-          p.visible = sim.b52G && sim.apparentPower > 1;
-          p.userData.a += fluxRate;
-          p.position.set(p.userData.x, 2.45 + Math.sin(p.userData.a) * 1.02, Math.cos(p.userData.a) * 1.02);
-        });
-      }
-
-      // 5. Animate Patrolling Field Operator
-      if (!sim.paused) {
-        const curWP = OP_WAYPOINTS[opState.idx];
-        const nextIdx = (opState.idx + 1) % OP_WAYPOINTS.length;
-        const nextWP = OP_WAYPOINTS[nextIdx];
-
-        if (opState.pauseTimer > 0) {
-          opState.pauseTimer -= 0.016 * speedFactor;
-          opLeftLeg.rotation.x *= 0.85; opRightLeg.rotation.x *= 0.85;
-          opLeftArm.rotation.x *= 0.85; opRightArm.rotation.x *= 0.85;
-          // Look toward inspected equipment
-          const lookDir = new THREE.Vector3().subVectors(curWP.look, operatorGroup.position);
-          const targetYaw = Math.atan2(lookDir.x, lookDir.z);
-          operatorGroup.rotation.y += (targetYaw - operatorGroup.rotation.y) * 0.08;
-        } else {
-          const dist = curWP.pos.distanceTo(nextWP.pos);
-          opState.t += (0.022 * speedFactor) / Math.max(1, dist);
-          if (opState.t >= 1) {
-            opState.t = 0;
-            opState.idx = nextIdx;
-            opState.pauseTimer = 2.4;
-          }
-          operatorGroup.position.lerpVectors(curWP.pos, nextWP.pos, opState.t);
-          const moveDir = new THREE.Vector3().subVectors(nextWP.pos, curWP.pos);
-          const walkYaw = Math.atan2(moveDir.x, moveDir.z);
-          operatorGroup.rotation.y += (walkYaw - operatorGroup.rotation.y) * 0.12;
-          opState.walkPhase += 0.14 * speedFactor;
-          const swing = Math.sin(opState.walkPhase) * 0.55;
-          opLeftLeg.rotation.x = swing;
-          opRightLeg.rotation.x = -swing;
-          opLeftArm.rotation.x = -swing * 0.7;
-          opRightArm.rotation.x = swing * 0.7;
-        }
-      }
-
-      // 6. Camera Mode (Smooth Focus Lerp vs Follow Operator)
-      if (state3D.cameraMode === 'follow') {
-        const wp = OP_WAYPOINTS[opState.idx];
-        document.getElementById('hud-bottom-pill').textContent = `Following field operator · Inspection round — ${wp.name}`;
-        const behind = new THREE.Vector3(0, 2.35, -3.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), operatorGroup.rotation.y);
-        const desiredPos = operatorGroup.position.clone().add(behind);
-        const desiredLook = wp.look.clone().lerp(operatorGroup.position.clone().add(new THREE.Vector3(0, 1.5, 0)), 0.35);
-        camera.position.lerp(desiredPos, 0.05);
-        controls.target.lerp(desiredLook, 0.06);
-        camera.lookAt(controls.target);
-      } else {
-        if (state3D.camLerpPos && state3D.camLerpTarget) {
-          camera.position.lerp(state3D.camLerpPos, 0.09);
-          controls.target.lerp(state3D.camLerpTarget, 0.09);
-          if (camera.position.distanceTo(state3D.camLerpPos) < 0.08) {
-            state3D.camLerpPos = null;
-            state3D.camLerpTarget = null;
-          }
-        }
-        controls.update();
-      }
-
-      renderer.render(scene, camera);
-
-      // 7. Project 3D Floating Callout Labels & Leader Lines
-      if (state3D.labels) {
-        const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
-        let svgLines = '';
-        CALLOUTS.forEach((c, i) => {
-          const v = c.pos.clone().project(camera);
-          const el = calloutElems[i];
-          if (v.z < 1) {
-            const x = (v.x * 0.5 + 0.5) * w;
-            const y = (-v.y * 0.5 + 0.5) * h;
-            const ly = y - 22;
-            el.style.left = x + 'px';
-            el.style.top = ly + 'px';
-            el.style.opacity = '1';
-            svgLines += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/>`;
-            svgLines += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="#0066cc"/>`;
-          } else {
-            el.style.opacity = '0';
-          }
-        });
-        document.getElementById('leader-svg').innerHTML = svgLines;
-      }
-    }
-
-    // Bootstrap
     window.onload = function () {
       init3DPlant();
-      updateUI();
+      updateAllUI();
       setInterval(physicsTick, 100);
       animate3D();
     };
